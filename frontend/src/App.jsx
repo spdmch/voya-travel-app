@@ -2143,8 +2143,8 @@ export default function App() {
                   onClick={() =>
                     setAuthForm({
                       ...authForm,
-                      email: 'admin@voya.travel',
-                      password: 'admin123'
+                      email: ' ',
+                      password: ' '
                     })
                   }
                   className="text-xs text-slate-800 hover:underline font-bold"
@@ -2156,8 +2156,8 @@ export default function App() {
                   onClick={() =>
                     setAuthForm({
                       ...authForm,
-                      email: 'sofia.dumich@voya.travel',
-                      password: '123456'
+                      email: ' ',
+                      password: ' '
                     })
                   }
                   className="text-xs text-teal-600 hover:underline font-medium"
