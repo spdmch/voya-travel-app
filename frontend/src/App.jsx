@@ -2162,7 +2162,7 @@ export default function App() {
                   }
                   className="text-xs text-teal-600 hover:underline font-medium"
                 >
-                  Увійти як Користувач (sofia.dumich@voya.travel / 123456)
+                  Увійти як Користувач
                 </button>
               </div>
             )}
