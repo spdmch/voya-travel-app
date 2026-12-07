@@ -513,7 +513,7 @@ export default function App() {
         setActivePage('profile');
         showToast(
           authMode === 'register'
-            ? `Акаунт створено та збережено у Firebase! Вітаємо, ${data.name}!`
+            ? `Акаунт створено та збережено! Вітаємо, ${data.name}!`
             : `З поверненням, ${data.name}!`
         );
       }
@@ -560,7 +560,7 @@ export default function App() {
         return;
       }
       setUser(data);
-      showToast('Профіль та фото збережено у Firebase!');
+      showToast('Профіль та фото збережено!');
     } catch {
       showToast('Профіль оновлено локально');
     }
@@ -636,8 +636,8 @@ export default function App() {
         setTourEditorOpen(false);
         showToast(
           editingTourId
-            ? `Тур «${savedTour.title}» оновлено у Firebase!`
-            : `Новий тур «${savedTour.title}» додано у Firebase!`
+            ? `Тур «${savedTour.title}» оновлено!`
+            : `Новий тур «${savedTour.title}» додано !`
         );
       }
     } catch {
@@ -650,7 +650,7 @@ export default function App() {
       const res = await fetch(`${API_URL}/tours/${tour.id}`, { method: 'DELETE' });
       if (res.ok) {
         setTours((prev) => prev.filter((t) => t.id !== tour.id));
-        showToast(`Тур «${tour.title}» видалено з Firebase`);
+        showToast(`Тур «${tour.title}» видалено`);
       }
     } catch {
       showToast('Не вдалося видалити тур');
@@ -725,7 +725,7 @@ export default function App() {
     setSelectedTour(null);
     setActivePage('profile');
     setProfileTab('bookings');
-    showToast(`Бронювання ${newBooking.id} збережено у Firebase!`);
+    showToast(`Бронювання ${newBooking.id} збережено!`);
   };
 
   const handleCancelBooking = async (id) => {
@@ -843,7 +843,7 @@ export default function App() {
                   backendConnected ? 'bg-emerald-500' : 'bg-amber-500'
                 }`}
               />
-              {backendConnected ? 'Firebase Online' : 'Offline Mode'}
+              {backendConnected ? 'Online' : 'Offline Mode'}
             </span>
 
             {user ? (
@@ -1256,7 +1256,7 @@ export default function App() {
                   <div className="rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 p-5 text-white mb-6">
                     <div className="flex justify-between items-center text-xs text-slate-400 mb-1">
                       <span>Баланс VOYA Miles</span>
-                      <span className="uppercase tracking-wider text-teal-400 font-bold">Firebase Sync</span>
+                      <span className="uppercase tracking-wider text-teal-400 font-bold">VOYA Club</span>
                     </div>
                     <div className="text-3xl font-black tracking-tight">
                       {user.bonusMiles.toLocaleString()}{' '}
@@ -1505,7 +1505,7 @@ export default function App() {
                         type="submit"
                         className="px-6 py-3 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl text-sm transition"
                       >
-                        Зберегти зміни у Firebase
+                        Зберегти зміни
                       </button>
                     </form>
                   </div>
@@ -1627,7 +1627,7 @@ export default function App() {
               <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
                 <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
                   <h2 className="font-black text-slate-900">Каталог турів у базі даних</h2>
-                  <span className="text-xs text-slate-400">Синхронізовано з Firebase RTDB</span>
+                  <span className="text-xs text-slate-400">Актуальні пропозиції</span>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
@@ -1823,7 +1823,7 @@ export default function App() {
               {editingTourId ? `Редагування туру #${editingTourId}` : 'Створення нового туру'}
             </h2>
             <p className="text-xs text-slate-500 mb-6">
-              Зміни миттєво збережуться у хмарну базу даних Firebase та оновлять каталог
+              Зміни миттєво збережуться у хмарну базу даних та оновлять каталог
             </p>
 
             <form onSubmit={handleSaveTourAdmin} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1997,8 +1997,8 @@ export default function App() {
                 </h2>
                 <p className="text-xs text-slate-500">
                   {authMode === 'login'
-                    ? 'Увійдіть у кабінет мандрівника або адмін-панель'
-                    : 'Реєстрація зі збереженням у Firebase +500 миль'}
+                    ? 'Увійдіть у кабінет мандрівника '
+                    : 'Реєстрація зі збереженням +500 миль'}
                 </p>
               </div>
             </div>
@@ -2065,7 +2065,7 @@ export default function App() {
                     <input
                       type="text"
                       required
-                      placeholder="Наприклад: Софія Думіч"
+                      placeholder="Наприклад: Жабка Мандрівна"
                       value={authForm.name}
                       onChange={(e) => setAuthForm({ ...authForm, name: e.target.value })}
                       className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-teal-600"
@@ -2149,7 +2149,7 @@ export default function App() {
                   }
                   className="text-xs text-slate-800 hover:underline font-bold"
                 >
-                  Увійти як Адміністратор (admin@voya.travel / admin123)
+                  Увійти як Адміністратор 
                 </button>
                 <button
                   type="button"
