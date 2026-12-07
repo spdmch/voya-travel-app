@@ -263,6 +263,21 @@ function getInitials(name) {
   return (parts[0][0] + parts[1][0]).toUpperCase();
 }
 
+function getSavedStorageKey(userObj) {
+  return userObj?.email ? `voya_saved_${userObj.email.toLowerCase()}` : 'voya_saved_guest';
+}
+
+function loadSavedIdsForUser(userObj) {
+  try {
+    const raw = localStorage.getItem(getSavedStorageKey(userObj));
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 function AvatarBadge({ user, size = 'sm' }) {
   const dims =
     size === 'lg'
@@ -326,7 +341,17 @@ export default function App() {
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
 
-  const [savedIds, setSavedIds] = useState([1, 2]);
+  // Persistent Saved Tours per user in localStorage
+  const [savedIds, setSavedIds] = useState(() => {
+    try {
+      const savedUser = localStorage.getItem('voya_current_user');
+      const parsedUser = savedUser ? JSON.parse(savedUser) : null;
+      return loadSavedIdsForUser(parsedUser);
+    } catch {
+      return [];
+    }
+  });
+
   const [bookings, setBookings] = useState([]);
   const [allBookingsAdmin, setAllBookingsAdmin] = useState([]);
   const [adminTab, setAdminTab] = useState('tours'); // 'tours' | 'bookings'
@@ -400,6 +425,11 @@ export default function App() {
   useEffect(() => {
     fetchToursFromBackend();
   }, []);
+
+  // Load saved tours whenever user logs in or out
+  useEffect(() => {
+    setSavedIds(loadSavedIdsForUser(user));
+  }, [user?.email]);
 
   useEffect(() => {
     if (!user) {
@@ -518,7 +548,7 @@ export default function App() {
         );
       }
     } catch {
-      setAuthError('Не вдалося зʼєднатися з Java-сервером (localhost:8080). Перевірте, чи запущений ./run-backend.sh');
+      setAuthError('Не вдалося зʼєднатися з сервером. Спробуйте ще раз.');
     } finally {
       setAuthLoading(false);
     }
@@ -637,7 +667,7 @@ export default function App() {
         showToast(
           editingTourId
             ? `Тур «${savedTour.title}» оновлено!`
-            : `Новий тур «${savedTour.title}» додано !`
+            : `Новий тур «${savedTour.title}» додано!`
         );
       }
     } catch {
@@ -661,8 +691,12 @@ export default function App() {
     e?.stopPropagation();
     setSavedIds((prev) => {
       const exists = prev.includes(id);
+      const updated = exists ? prev.filter((item) => item !== id) : [...prev, id];
+      try {
+        localStorage.setItem(getSavedStorageKey(user), JSON.stringify(updated));
+      } catch {}
       showToast(exists ? 'Тур видалено зі збережених' : 'Тур додано до збережених');
-      return exists ? prev.filter((item) => item !== id) : [...prev, id];
+      return updated;
     });
   };
 
@@ -1398,17 +1432,30 @@ export default function App() {
                 {profileTab === 'saved' && (
                   <div>
                     <h2 className="text-2xl font-black text-slate-900 mb-5">Збережені маршрути</h2>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      {savedToursList.map((tour) => (
-                        <TourCard
-                          key={tour.id}
-                          tour={tour}
-                          isSaved={true}
-                          onToggleSave={toggleSaveTour}
-                          onSelect={openTourModal}
-                        />
-                      ))}
-                    </div>
+                    {savedToursList.length === 0 ? (
+                      <div className="bg-white rounded-3xl p-12 text-center border border-slate-200">
+                        <Heart className="w-12 h-12 text-slate-300 mx-auto mb-3" />
+                        <p className="font-bold text-slate-800">У вас поки немає збережених маршрутів</p>
+                        <button
+                          onClick={() => setActivePage('catalog')}
+                          className="mt-4 px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-xl transition"
+                        >
+                          Перейти до каталогу
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {savedToursList.map((tour) => (
+                          <TourCard
+                            key={tour.id}
+                            tour={tour}
+                            isSaved={true}
+                            onToggleSave={toggleSaveTour}
+                            onSelect={openTourModal}
+                          />
+                        ))}
+                      </div>
+                    )}
                   </div>
                 )}
 
@@ -1626,7 +1673,7 @@ export default function App() {
             {adminTab === 'tours' && (
               <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
                 <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-                  <h2 className="font-black text-slate-900">Каталог турів у базі даних</h2>
+                  <h2 className="font-black text-slate-900">Каталог турів</h2>
                   <span className="text-xs text-slate-400">Актуальні пропозиції</span>
                 </div>
                 <div className="overflow-x-auto">
@@ -1823,7 +1870,7 @@ export default function App() {
               {editingTourId ? `Редагування туру #${editingTourId}` : 'Створення нового туру'}
             </h2>
             <p className="text-xs text-slate-500 mb-6">
-              Зміни миттєво збережуться у хмарну базу даних та оновлять каталог
+              Зміни миттєво збережуться та оновлять каталог
             </p>
 
             <form onSubmit={handleSaveTourAdmin} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1997,7 +2044,7 @@ export default function App() {
                 </h2>
                 <p className="text-xs text-slate-500">
                   {authMode === 'login'
-                    ? 'Увійдіть у кабінет мандрівника '
+                    ? 'Увійдіть у кабінет мандрівника'
                     : 'Реєстрація зі збереженням +500 миль'}
                 </p>
               </div>
@@ -2037,7 +2084,7 @@ export default function App() {
               </div>
             )}
 
-            <form onSubmit={handleAuthSubmit} className="space-y-3.5">
+            <form onSubmit={handleAuthSubmit} autoComplete="off" className="space-y-3.5">
               {authMode === 'register' && (
                 <>
                   {/* Avatar Picker in Registration */}
@@ -2065,7 +2112,7 @@ export default function App() {
                     <input
                       type="text"
                       required
-                      placeholder="Наприклад: Жабка Мандрівна"
+                      placeholder="Наприклад: Олена Коваленко"
                       value={authForm.name}
                       onChange={(e) => setAuthForm({ ...authForm, name: e.target.value })}
                       className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-teal-600"
@@ -2081,7 +2128,8 @@ export default function App() {
                 <input
                   type="email"
                   required
-                  placeholder="name@gmail.com"
+                  autoComplete="off"
+                  placeholder="name@example.com"
                   value={authForm.email}
                   onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })}
                   className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-teal-600"
@@ -2116,6 +2164,7 @@ export default function App() {
                 <input
                   type="password"
                   required
+                  autoComplete="new-password"
                   placeholder="Мінімум 6 символів"
                   value={authForm.password}
                   onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
@@ -2129,43 +2178,12 @@ export default function App() {
                 className="w-full py-3.5 bg-teal-600 hover:bg-teal-700 disabled:opacity-60 text-white font-bold rounded-2xl shadow-lg shadow-teal-600/20 transition"
               >
                 {authLoading
-                  ? 'Зʼєднання з базою...'
+                  ? 'Авторизація...'
                   : authMode === 'login'
                   ? 'Увійти в кабінет'
                   : 'Створити акаунт'}
               </button>
             </form>
-
-            {authMode === 'login' && (
-              <div className="mt-4 pt-4 border-t border-slate-100 flex flex-col gap-2 text-center">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setAuthForm({
-                      ...authForm,
-                      email: ' ',
-                      password: ' '
-                    })
-                  }
-                  className="text-xs text-slate-800 hover:underline font-bold"
-                >
-                  Увійти як Адміністратор 
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setAuthForm({
-                      ...authForm,
-                      email: '',
-                      password: ''
-                    })
-                  }
-                  className="text-xs text-teal-600 hover:underline font-medium"
-                >
-                  Увійти як Користувач
-                </button>
-              </div>
-            )}
           </div>
         </div>
       )}
