@@ -2156,8 +2156,8 @@ export default function App() {
                   onClick={() =>
                     setAuthForm({
                       ...authForm,
-                      email: ' ',
-                      password: ' '
+                      email: '',
+                      password: ''
                     })
                   }
                   className="text-xs text-teal-600 hover:underline font-medium"
