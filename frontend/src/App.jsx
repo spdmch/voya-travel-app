@@ -1284,9 +1284,9 @@ export default function App() {
             const prevPricesRaw = localStorage.getItem(priceStorageKey);
             const prevPrices = prevPricesRaw ? JSON.parse(prevPricesRaw) : {};
 
-            const watchedRaw = localStorage.getItem('voya_watched_tours');
+            const watchedRaw = localStorage.getItem(`voya_watched_tours_${userEmail}`);
             const watchedIds = watchedRaw ? JSON.parse(watchedRaw) : [];
-            const wpRaw = localStorage.getItem('voya_watched_prices');
+            const wpRaw = localStorage.getItem(`voya_watched_prices_${userEmail}`);
             const watchedPrices = wpRaw ? JSON.parse(wpRaw) : {};
             const savedList = loadSavedIdsForUser(currentUser);
             const trackedIds = Array.from(new Set([...watchedIds, ...savedList]));
@@ -1338,6 +1338,13 @@ export default function App() {
   };
 
   useEffect(() => {
+    const userKey = currentUser?.email || "guest";
+    try {
+      const raw = localStorage.getItem(`voya_watched_tours_${userKey}`);
+      setWatchedTourIds(raw ? JSON.parse(raw) : []);
+    } catch {
+      setWatchedTourIds([]);
+    }
     fetchToursFromBackend();
     const timer = setInterval(() => {
       fetchToursFromBackend();
@@ -1778,19 +1785,23 @@ export default function App() {
     e?.stopPropagation?.();
     if (!tour?.id) return;
 
+    const userKey = currentUser?.email || "guest";
+    const watchStorageKey = `voya_watched_tours_${userKey}`;
+    const priceWatchStorageKey = `voya_watched_prices_${userKey}`;
+
     setWatchedTourIds((prev) => {
       const exists = prev.includes(tour.id);
       const next = exists ? prev.filter((id) => id !== tour.id) : [...prev, tour.id];
       try {
-        localStorage.setItem('voya_watched_tours', JSON.stringify(next));
-        const wpRaw = localStorage.getItem('voya_watched_prices');
+        localStorage.setItem(watchStorageKey, JSON.stringify(next));
+        const wpRaw = localStorage.getItem(priceWatchStorageKey);
         const wp = wpRaw ? JSON.parse(wpRaw) : {};
         if (!exists) {
           wp[tour.id] = Number(tour.price);
         } else {
           delete wp[tour.id];
         }
-        localStorage.setItem('voya_watched_prices', JSON.stringify(wp));
+        localStorage.setItem(priceWatchStorageKey, JSON.stringify(wp));
       } catch {}
       if (!exists) {
         addNotification(
