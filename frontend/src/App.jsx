@@ -1020,14 +1020,51 @@ export default function App() {
       const tierInfo = resolveLoyaltyTier(finalMiles);
       const finalUser = { ...data, bonusMiles: finalMiles, tier: tierInfo.name };
 
-      if (hasReferral) {
+     if (hasReferral) {
         fetch(`${API_URL}/users/update`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(finalUser)
         }).catch(() => {});
-      }
 
+        // Нараховуємо +500 миль власнику QR-коду (запрошувачу)
+        const refPrefix = authForm.referralCode
+          .trim()
+          .toUpperCase()
+          .replace(/^VOYA-/, '')
+          .replace(/26$/, '')
+          .toLowerCase();
+
+        if (refPrefix) {
+          fetch(`${API_URL}/users`)
+            .then((r) => (r.ok ? r.json() : []))
+            .then((allUsers) => {
+              if (!Array.isArray(allUsers)) return;
+              const inviter = allUsers.find((u) => {
+                const userPrefix = (u.email || '')
+                  .split('@')[0]
+                  .replace(/[^a-zA-Z0-9]/g, '')
+                  .toLowerCase()
+                  .slice(0, 6);
+                return userPrefix === refPrefix && u.email !== finalUser.email;
+              });
+              if (inviter) {
+                const updatedInviterMiles = (Number(inviter.bonusMiles) || 0) + 500;
+                const updatedInviter = {
+                  ...inviter,
+                  bonusMiles: updatedInviterMiles,
+                  tier: resolveLoyaltyTier(updatedInviterMiles).name
+                };
+                fetch(`${API_URL}/users/update`, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(updatedInviter)
+                }).catch(() => {});
+              }
+            })
+            .catch(() => {});
+        }
+      }
       setUser(finalUser);
       setBackendConnected(true);
       setAuthModalOpen(false);
