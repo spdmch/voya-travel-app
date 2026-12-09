@@ -2089,15 +2089,46 @@ export default function App() {
     showToast(`Дякуємо! Вашу оцінку ${stars} ★ враховано`);
   };
 
-  const handleAddTextReview = (e) => {
+  useEffect(() => {
+    fetch(`${API_URL}/reviews?t=${Date.now()}`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data || typeof data !== "object") return;
+        setTourReviews((prev) => {
+          const merged = { ...INITIAL_TEXT_REVIEWS, ...prev };
+          Object.entries(data).forEach(([key, revMap]) => {
+            const tid = key.replace(/^tour_/, "");
+            if (!revMap || typeof revMap !== "object") return;
+            const remoteList = Object.values(revMap)
+              .filter((x) => x && x.text)
+              .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            const existing = merged[tid] || [];
+            const byId = new Map();
+            [...remoteList, ...existing].forEach((item) => {
+              if (item?.id && !byId.has(item.id)) byId.set(item.id, item);
+            });
+            merged[tid] = Array.from(byId.values());
+          });
+          try {
+            localStorage.setItem("voya_tour_reviews", JSON.stringify(merged));
+          } catch {}
+          return merged;
+        });
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleAddTextReview = async (e) => {
     e.preventDefault();
     if (!selectedTour || !newReviewText.trim()) return;
     const stars = userRatings[selectedTour.id] || 5;
     const reviewObj = {
       id: `rev-${Date.now()}`,
+      tourId: Number(selectedTour.id),
       author: user?.name || 'Мандрівник VOYA',
       rating: stars,
       date: new Date().toLocaleDateString('uk-UA'),
+      createdAt: Date.now(),
       text: newReviewText.trim()
     };
 
@@ -2114,7 +2145,18 @@ export default function App() {
       handleRateTour(selectedTour.id, 5);
     }
     setNewReviewText('');
-    showToast('Ваш відгук опубліковано!');
+
+    try {
+      const res = await fetch(`${API_URL}/reviews`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(reviewObj)
+      });
+      if (!res.ok) throw new Error('Failed to save review');
+      showToast('Ваш відгук збережено та опубліковано!');
+    } catch {
+      showToast('Відгук додано локально (помилка синхронізації з сервером)');
+    }
   };
 
   const openTourModal = (tour) => {

@@ -278,6 +278,31 @@ public class RestApiServer {
             }
         });
 
+        server.createContext("/api/reviews", exchange -> {
+            addCors(exchange);
+            String method = exchange.getRequestMethod();
+            if ("OPTIONS".equalsIgnoreCase(method)) {
+                exchange.sendResponseHeaders(204, -1);
+                return;
+            }
+            if ("GET".equalsIgnoreCase(method)) {
+                String json = FirebaseDB.getReviewsJson();
+                sendJson(exchange, 200, json);
+            } else if ("POST".equalsIgnoreCase(method)) {
+                String body = readBody(exchange);
+                int tourId = extractInt(body, "tourId", 0);
+                String reviewId = extractStr(body, "id", "rev-" + System.currentTimeMillis());
+                if (tourId <= 0) {
+                    sendJson(exchange, 400, "{\"error\":\"Missing tourId\"}");
+                    return;
+                }
+                boolean ok = FirebaseDB.saveReview(tourId, reviewId, body);
+                sendJson(exchange, ok ? 201 : 500, ok ? body : "{\"error\":\"Failed to save review\"}");
+            } else {
+                exchange.sendResponseHeaders(405, -1);
+            }
+        });
+
         server.setExecutor(null);
         server.start();
         System.out.println("====================================================");

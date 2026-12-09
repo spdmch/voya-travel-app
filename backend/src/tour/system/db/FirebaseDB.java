@@ -306,6 +306,33 @@ public class FirebaseDB {
         }
     }
 
+    public static String getReviewsJson() {
+        try {
+            String res = sendRequest("GET", "/reviews.json", null);
+            if (res == null || res.isBlank() || "null".equals(res.trim())) {
+                return "{}";
+            }
+            return res;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return "{}";
+        }
+    }
+
+    public static boolean saveReview(int tourId, String reviewId, String jsonBody) {
+        try {
+            String safeId = reviewId.replaceAll("[^a-zA-Z0-9_-]", "");
+            if (safeId.isEmpty()) {
+                safeId = "rev-" + System.currentTimeMillis();
+            }
+            sendRequest("PUT", "/reviews/tour_" + tourId + "/" + safeId + ".json", jsonBody);
+            return true;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
     private static String sendRequest(String method, String path, String body) throws Exception {
         HttpRequest.Builder builder = HttpRequest.newBuilder()
                 .uri(URI.create(FIREBASE_URL + path))
