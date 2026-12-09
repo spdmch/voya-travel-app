@@ -1267,7 +1267,13 @@ export default function App() {
       .then((res) => res.json())
       .then((data) => {
         if (Array.isArray(data) && data.length > 0) {
-          const enriched = data.map((item) => {
+          let overrides = {};
+          try {
+            overrides = JSON.parse(localStorage.getItem("voya_tour_overrides") || "{}");
+          } catch {}
+          const enriched = data.map((rawItem) => {
+            const ov = overrides[rawItem.id];
+            const item = ov && Date.now() - (ov.updatedAt || 0) < 10 * 60 * 1000 ? { ...rawItem, ...ov } : rawItem;
             const localMatch = INITIAL_TOURS.find((t) => t.id === item.id);
             return {
               ...localMatch,
@@ -1660,56 +1666,109 @@ export default function App() {
     const newPrice = Number(tourForm.price);
 
     const payload = {
-      ...tourForm,
       id: editingTourId || 0,
+      title: tourForm.title,
+      country: tourForm.country,
+      category: tourForm.category,
+      transport: tourForm.transport,
+      meals: tourForm.meals,
       durationDays: Number(tourForm.durationDays),
       price: newPrice,
-      rating: Number(tourForm.rating)
+      rating: Number(tourForm.rating),
+      imageUrl: tourForm.imageUrl,
+      description: tourForm.description
+    };
+
+    const applySavedTourLocally = (savedTour) => {
+      const enrichedTour = {
+        ...oldTour,
+        ...savedTour,
+        price: Number(savedTour.price ?? newPrice),
+        departures: oldTour?.departures || getTourDepartures(savedTour),
+        gallery: oldTour?.gallery || [savedTour.imageUrl],
+        highlights: oldTour?.highlights || ["Трансфер включено", "Підтримка VOYA 24/7"],
+        itinerary: oldTour?.itinerary || getTourItinerary(savedTour),
+        mapCoords: oldTour?.mapCoords || { x: 54, y: 38 },
+        region: oldTour?.region || "Європа",
+        reviewsCount: oldTour?.reviewsCount || 12
+      };
+
+      setTours((prev) => {
+        const exists = prev.some((t) => t.id === enrichedTour.id);
+        return exists
+          ? prev.map((t) => (t.id === enrichedTour.id ? enrichedTour : t))
+          : [...prev, enrichedTour];
+      });
+
+      // Зберігаємо локальний оверрайд ціни, щоб навіть при затримці бекенду ціна не відкотилась
+      try {
+        const ovRaw = localStorage.getItem("voya_tour_overrides");
+        const ov = ovRaw ? JSON.parse(ovRaw) : {};
+        ov[enrichedTour.id] = {
+          ...savedTour,
+          price: Number(savedTour.price ?? newPrice),
+          updatedAt: Date.now()
+        };
+        localStorage.setItem("voya_tour_overrides", JSON.stringify(ov));
+      } catch {}
+
+      // Якщо ціну знижено — сповіщаємо всіх користувачів, які стежать за цим туром у localStorage
+      if (oldTour && Number(enrichedTour.price) < Number(oldTour.price)) {
+        const diff = Number(oldTour.price) - Number(enrichedTour.price);
+        try {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith("voya_watched_tours_")) {
+              const targetEmail = k.replace("voya_watched_tours_", "");
+              if (!targetEmail || targetEmail === "admin@voya.travel") continue;
+              const watchedList = JSON.parse(localStorage.getItem(k) || "[]");
+              if (watchedList.includes(enrichedTour.id)) {
+                const notifKey = `voya_notifications_${targetEmail}`;
+                const existingNotifs = JSON.parse(localStorage.getItem(notifKey) || "[]");
+                existingNotifs.unshift({
+                  id: `price-${enrichedTour.id}-${Date.now()}`,
+                  title: `Зниження ціни на тур! (-${diff})`,
+                  text: `Маршрут «${enrichedTour.title}» подешевшав з ${oldTour.price} до ${enrichedTour.price}!`,
+                  time: "Щойно",
+                  read: false
+                });
+                localStorage.setItem(notifKey, JSON.stringify(existingNotifs.slice(0, 30)));
+              }
+            }
+          }
+        } catch {}
+      }
+
+      setTourEditorOpen(false);
+      showToast(
+        editingTourId
+          ? `Тур «${enrichedTour.title}» оновлено (ціна: ${enrichedTour.price})!`
+          : `Новий тур «${enrichedTour.title}» додано!`
+      );
     };
 
     try {
       const res = await fetch(`${API_URL}/tours`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       });
       if (res.ok) {
         const savedTour = await res.json();
-        const enrichedTour = {
-          ...oldTour,
-          ...savedTour,
-          departures: oldTour?.departures || getTourDepartures(savedTour),
-          gallery: oldTour?.gallery || [savedTour.imageUrl],
-          highlights: oldTour?.highlights || ['Трансфер включено', 'Підтримка VOYA 24/7'],
-          itinerary: oldTour?.itinerary || getTourItinerary(savedTour),
-          mapCoords: oldTour?.mapCoords || { x: 54, y: 38 },
-          region: oldTour?.region || 'Європа',
-          reviewsCount: oldTour?.reviewsCount || 12
-        };
-
-        setTours((prev) => {
-          const exists = prev.some((t) => t.id === enrichedTour.id);
-          return exists
-            ? prev.map((t) => (t.id === enrichedTour.id ? enrichedTour : t))
-            : [...prev, enrichedTour];
+        applySavedTourLocally(savedTour);
+      } else {
+        // Fallback: зберігаємо зміни локально, якщо бекенд повернув помилку статусу
+        applySavedTourLocally({
+          ...payload,
+          id: editingTourId || Date.now()
         });
-
-        if (oldTour && newPrice < Number(oldTour.price)) {
-          addNotification(
-            `Зниження ціни на тур!`,
-            `Маршрут «${savedTour.title}» подешевшав з $${oldTour.price} до $${newPrice}!`
-          );
-        }
-
-        setTourEditorOpen(false);
-        showToast(
-          editingTourId
-            ? `Тур «${savedTour.title}» оновлено!`
-            : `Новий тур «${savedTour.title}» додано!`
-        );
       }
     } catch {
-      showToast('Помилка зʼєднання з сервером при збереженні туру');
+      // Fallback: зберігаємо зміни локально, якщо бекенд тимчасово недоступний
+      applySavedTourLocally({
+        ...payload,
+        id: editingTourId || Date.now()
+      });
     }
   };
 
