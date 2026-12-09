@@ -1348,6 +1348,7 @@ export default function App() {
   };
 
   useEffect(() => {
+    fetchToursFromBackend();
     const userKey = (user?.email || "guest").trim().toLowerCase();
     setSavedIds(loadSavedIdsForUser(user));
     try {
@@ -1369,6 +1370,13 @@ export default function App() {
       );
     } catch {}
     fetchToursFromBackend();
+    const onSyncTours = () => fetchToursFromBackend();
+    window.addEventListener("focus", onSyncTours);
+    window.addEventListener("storage", onSyncTours);
+    return () => {
+      window.removeEventListener("focus", onSyncTours);
+      window.removeEventListener("storage", onSyncTours);
+    };
   }, [user?.email]);
 
   useEffect(() => {
