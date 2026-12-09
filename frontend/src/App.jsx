@@ -2090,32 +2090,92 @@ export default function App() {
   };
 
   useEffect(() => {
-    fetch(`${API_URL}/reviews?t=${Date.now()}`, { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (!data || typeof data !== "object") return;
-        setTourReviews((prev) => {
-          const merged = { ...INITIAL_TEXT_REVIEWS, ...prev };
-          Object.entries(data).forEach(([key, revMap]) => {
-            const tid = key.replace(/^tour_/, "");
-            if (!revMap || typeof revMap !== "object") return;
-            const remoteList = Object.values(revMap)
-              .filter((x) => x && x.text)
-              .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-            const existing = merged[tid] || [];
-            const byId = new Map();
-            [...remoteList, ...existing].forEach((item) => {
-              if (item?.id && !byId.has(item.id)) byId.set(item.id, item);
-            });
-            merged[tid] = Array.from(byId.values());
+    const mergeAllReviews = (data) => {
+      if (!data || typeof data !== "object") return;
+      setTourReviews((prev) => {
+        const merged = { ...INITIAL_TEXT_REVIEWS, ...prev };
+        Object.entries(data).forEach(([key, revMap]) => {
+          const tid = key.replace(/^tour_/, "");
+          if (!revMap || typeof revMap !== "object") return;
+          const remoteList = Object.values(revMap)
+            .filter((x) => x && x.text)
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          const existing = merged[tid] || [];
+          const byId = new Map();
+          [...remoteList, ...existing].forEach((item) => {
+            if (item?.id && !byId.has(item.id)) byId.set(item.id, item);
           });
-          try {
-            localStorage.setItem("voya_tour_reviews", JSON.stringify(merged));
-          } catch {}
-          return merged;
+          merged[tid] = Array.from(byId.values());
         });
-      })
-      .catch(() => {});
+        try {
+          localStorage.setItem("voya_tour_reviews", JSON.stringify(merged));
+        } catch {}
+        return merged;
+      });
+    };
+
+    const mergeSingleReview = (tid, revId, revObj) => {
+      setTourReviews((prev) => {
+        const current = prev[tid] || [];
+        let nextList;
+        if (!revObj || !revObj.text) {
+          nextList = current.filter((item) => item?.id !== revId);
+        } else {
+          const filtered = current.filter((item) => item?.id !== revObj.id && item?.id !== revId);
+          nextList = [revObj, ...filtered].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        }
+        const next = { ...prev, [tid]: nextList };
+        try {
+          localStorage.setItem("voya_tour_reviews", JSON.stringify(next));
+        } catch {}
+        return next;
+      });
+    };
+
+    const fetchReviewsOnce = () => {
+      fetch(`${API_URL}/reviews?t=${Date.now()}`, { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => mergeAllReviews(data))
+        .catch(() => {});
+    };
+
+    fetchReviewsOnce();
+
+    // Real-time стрім прямо з Firebase RTDB
+    let es;
+    try {
+      es = new EventSource("https://voya-travel-feadf-default-rtdb.firebaseio.com/reviews.json");
+      const handleStreamEvent = (event) => {
+        try {
+          const payload = JSON.parse(event.data);
+          if (!payload || typeof payload.path !== "string") return;
+          const { path, data } = payload;
+          if (path === "/") {
+            mergeAllReviews(data);
+          } else {
+            const singleMatch = path.match(/^\/tour_(\d+)\/([^/]+)$/);
+            if (singleMatch) {
+              mergeSingleReview(singleMatch[1], singleMatch[2], data);
+              return;
+            }
+            const tourMatch = path.match(/^\/tour_(\d+)$/);
+            if (tourMatch && data && typeof data === "object") {
+              mergeAllReviews({ [`tour_${tourMatch[1]}`]: data });
+            }
+          }
+        } catch {}
+      };
+      es.addEventListener("put", handleStreamEvent);
+      es.addEventListener("patch", handleStreamEvent);
+    } catch {}
+
+    const onFocus = () => fetchReviewsOnce();
+    window.addEventListener("focus", onFocus);
+
+    return () => {
+      if (es) es.close();
+      window.removeEventListener("focus", onFocus);
+    };
   }, []);
 
   const handleAddTextReview = async (e) => {
