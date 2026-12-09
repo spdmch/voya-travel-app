@@ -483,15 +483,17 @@ function getReferralCodeForUser(userObj) {
 }
 
 // Генератор детермінованого SVG QR-коду на основі рядка
-function QrCodeSvg({ value, size = 120, className = '' }) {
-  const grid = 21;
-  const cells = useMemo(() => {
-    let hash = 2166136261;
-    const str = String(value || 'VOYA');
-    for (let i = 0; i < str.length; i++) {
-      hash ^= str.charCodeAt(i);
-      hash = Math.imul(hash, 16777619);
-    }
+function QrCodeSvg({ value, size = 132 }) {
+  return (
+    <img
+      src={`https://api.qrserver.com/v1/create-qr-code/?size=${size * 2}x${size * 2}&margin=6&data=${encodeURIComponent(value || '')}`}
+      alt="QR Code"
+      width={size}
+      height={size}
+      className="rounded-xl bg-white p-1"
+    />
+  );
+}
 
     const isFinder = (r, c) => {
       const inTopLeft = r < 7 && c < 7;
