@@ -1258,7 +1258,7 @@ export default function App() {
     });
   };
 
-  const fetchToursFromBackend = () => {
+const fetchToursFromBackend = () => {
     fetch(`${API_URL}/tours`)
       .then((res) => res.json())
       .then((data) => {
@@ -1273,10 +1273,42 @@ export default function App() {
               highlights: localMatch?.highlights || ['Трансфер включено', 'Підтримка 24/7'],
               itinerary: localMatch?.itinerary || getTourItinerary(item),
               mapCoords: localMatch?.mapCoords || { x: 52, y: 40 },
-              region: localMatch?.region || 'Європа',
+              region: getTourRegion(localMatch || item),
               reviewsCount: localMatch?.reviewsCount || 84
             };
           });
+
+          try {
+            const prevPricesRaw = localStorage.getItem('voya_tour_prices');
+            const prevPrices = prevPricesRaw ? JSON.parse(prevPricesRaw) : {};
+            const watchedRaw = localStorage.getItem('voya_watched_tours');
+            const watchedIds = watchedRaw ? JSON.parse(watchedRaw) : [];
+            const savedList = loadSavedIdsForUser(currentUser);
+            const trackedIds = Array.from(new Set([...watchedIds, ...savedList]));
+
+            if (Object.keys(prevPrices).length > 0) {
+              enriched.forEach((tour) => {
+                const oldPrice = Number(prevPrices[tour.id]);
+                const newPrice = Number(tour.price);
+                const isTracked = trackedIds.length === 0 || trackedIds.includes(tour.id);
+                if (oldPrice && newPrice < oldPrice && isTracked) {
+                  const diff = oldPrice - newPrice;
+                  addNotification(
+                    `Зниження ціни на тур! (-$${diff})`,
+                    `Маршрут «${tour.title}» подешевшав з $${oldPrice} до $${newPrice}!`
+                  );
+                  showToast(`Знижка на тур «${tour.title}»: нова ціна $${newPrice}!`);
+                }
+              });
+            }
+
+            const nextPrices = {};
+            enriched.forEach((t) => {
+              nextPrices[t.id] = Number(t.price);
+            });
+            localStorage.setItem('voya_tour_prices', JSON.stringify(nextPrices));
+          } catch {}
+
           setTours(enriched);
           setBackendConnected(true);
         }
