@@ -1088,7 +1088,7 @@ export default function App() {
     setNotifications((prev) => {
       const next = [item, ...prev].slice(0, 20);
       try {
-        localStorage.setItem(`voya_notifications_${currentUser?.email || "guest"}`, JSON.stringify(next));
+        localStorage.setItem(`voya_notifications_${user?.email || "guest"}`, JSON.stringify(next));
       } catch {}
       return next;
     });
@@ -1098,7 +1098,7 @@ export default function App() {
     setNotifications((prev) => {
       const next = prev.map((n) => ({ ...n, read: true }));
       try {
-        localStorage.setItem(`voya_notifications_${currentUser?.email || "guest"}`, JSON.stringify(next));
+        localStorage.setItem(`voya_notifications_${user?.email || "guest"}`, JSON.stringify(next));
       } catch {}
       return next;
     });
@@ -1279,7 +1279,7 @@ export default function App() {
           });
 
           try {
-            const userEmail = currentUser?.email || 'guest';
+            const userEmail = user?.email || 'guest';
             const priceStorageKey = `voya_tour_prices_${userEmail}`;
             const prevPricesRaw = localStorage.getItem(priceStorageKey);
             const prevPrices = prevPricesRaw ? JSON.parse(prevPricesRaw) : {};
@@ -1288,7 +1288,7 @@ export default function App() {
             const watchedIds = watchedRaw ? JSON.parse(watchedRaw) : [];
             const wpRaw = localStorage.getItem(`voya_watched_prices_${userEmail}`);
             const watchedPrices = wpRaw ? JSON.parse(wpRaw) : {};
-            const savedList = loadSavedIdsForUser(currentUser);
+            const savedList = loadSavedIdsForUser(user);
             const trackedIds = Array.from(new Set([...watchedIds, ...savedList]));
 
             if (userEmail !== 'admin@voya.travel') {
@@ -1770,7 +1770,7 @@ export default function App() {
     e?.stopPropagation?.();
     if (!tour?.id) return;
 
-    const userKey = currentUser?.email || "guest";
+    const userKey = user?.email || "guest";
     const watchStorageKey = `voya_watched_tours_${userKey}`;
     const priceWatchStorageKey = `voya_watched_prices_${userKey}`;
 
