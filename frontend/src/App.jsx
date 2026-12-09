@@ -1072,6 +1072,16 @@ export default function App() {
       }
     } catch {}
 
+    // Зберігаємо точні милі цього бронювання локально, щоб бекенд їх не затер
+    try {
+      const milesMeta = JSON.parse(localStorage.getItem('voya_booking_miles') || '{}');
+      milesMeta[newBooking.id] = {
+        earnedMiles: bookingPricing.earnedMiles,
+        milesUsed: bookingPricing.milesUsed
+      };
+      localStorage.setItem('voya_booking_miles', JSON.stringify(milesMeta));
+    } catch {}
+
     const updatedMiles = Math.max(
       0,
       (user.bonusMiles || 0) - bookingPricing.milesUsed + bookingPricing.earnedMiles
@@ -1082,6 +1092,7 @@ export default function App() {
     setBookings((prev) => [newBooking, ...prev]);
     setAllBookingsAdmin((prev) => [newBooking, ...prev]);
     setUser(updatedUser);
+    localStorage.setItem('voya_current_user', JSON.stringify(updatedUser));
 
     fetch(`${API_URL}/users/update`, {
       method: 'POST',
@@ -1115,11 +1126,25 @@ export default function App() {
       prev.map((b) => (b.id === id ? { ...b, status: 'Скасовано' } : b))
     );
 
+    let storedMeta = null;
+    try {
+      const milesMeta = JSON.parse(localStorage.getItem('voya_booking_miles') || '{}');
+      storedMeta = milesMeta[id] || null;
+    } catch {}
+
     const earnedToDeduct =
       typeof targetBooking.earnedMiles === 'number'
         ? targetBooking.earnedMiles
-        : Math.round((Number(targetBooking.totalPrice) || 0) * 0.1);
-    const usedToRefund = Number(targetBooking.milesUsed) || 0;
+        : typeof storedMeta?.earnedMiles === 'number'
+        ? storedMeta.earnedMiles
+        : Math.round((Number(targetBooking.totalPrice) || 0) * (currentLoyalty.cashbackPercent / 100));
+
+    const usedToRefund =
+      typeof targetBooking.milesUsed === 'number'
+        ? targetBooking.milesUsed
+        : typeof storedMeta?.milesUsed === 'number'
+        ? storedMeta.milesUsed
+        : 0;
 
     if (
       user &&
@@ -1128,7 +1153,7 @@ export default function App() {
     ) {
       const nextMiles = Math.max(
         0,
-        (user.bonusMiles || 0) - earnedToDeduct + usedToRefund
+        (Number(user.bonusMiles) || 0) - earnedToDeduct + usedToRefund
       );
       const nextTier = resolveLoyaltyTier(nextMiles).name;
       const updatedUser = {
@@ -1138,6 +1163,7 @@ export default function App() {
       };
 
       setUser(updatedUser);
+      localStorage.setItem('voya_current_user', JSON.stringify(updatedUser));
 
       fetch(`${API_URL}/users/update`, {
         method: 'POST',
@@ -1145,8 +1171,14 @@ export default function App() {
         body: JSON.stringify(updatedUser)
       }).catch(() => {});
 
+      const details = [];
+      if (earnedToDeduct > 0) details.push(`списано ${earnedToDeduct} нарахованих миль`);
+      if (usedToRefund > 0) details.push(`повернуто ${usedToRefund} використаних миль`);
+
       showToast(
-        `Бронювання ${id} скасовано. Списано ${earnedToDeduct} бонусних миль`
+        details.length > 0
+          ? `Бронювання ${id} скасовано (${details.join(', ')})`
+          : `Бронювання ${id} скасовано`
       );
     } else {
       showToast(`Бронювання ${id} скасовано`);
