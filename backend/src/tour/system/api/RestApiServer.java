@@ -341,7 +341,7 @@ private static void sendJson(HttpExchange exchange, int code, String response) t
     }
 
     private static double extractDouble(String json, String key, double def) {
-        Matcher m = Pattern.compile("\"" + key + "\"\\s*:\\s*(\\d+(?:\\.\\d+)?)").matcher(json);
+        Matcher m = Pattern.compile("\"" + key + "\"\\s*:\\s*\"?(\\d+(?:\\.\\d+)?)\"?").matcher(json);
         return m.find() ? Double.parseDouble(m.group(1)) : def;
     }
 }

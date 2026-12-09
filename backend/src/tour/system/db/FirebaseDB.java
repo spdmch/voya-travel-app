@@ -7,7 +7,9 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import tour.system.entity.*;
@@ -128,6 +130,7 @@ public class FirebaseDB {
     // --- TOURS (CRUD in Firebase) ---
    public static List<TourPackage> getTours() {
         List<TourPackage> result = new ArrayList<>();
+        Map<Integer, TourPackage> byId = new LinkedHashMap<>();
         try {
             String response = sendRequest("GET", "/tours.json", null);
             if (response == null || response.equals("null") || response.isBlank()) {
@@ -153,9 +156,10 @@ public class FirebaseDB {
                         "https://images.unsplash.com/photo-1506929562872-bb421503ef21?auto=format&fit=crop&w=1000&q=80");
                 String description = extractStr(obj, "description", "");
 
-                result.add(new TourPackage(id, title, country, category, transport, meals,
+                byId.put(id, new TourPackage(id, title, country, category, transport, meals,
                         durationDays, price, rating, imageUrl, description));
             }
+            result.addAll(byId.values());
             for (TourPackage def : defaultTours) {
                 boolean exists = result.stream().anyMatch(t -> t.getId() == def.getId());
                 if (!exists) {

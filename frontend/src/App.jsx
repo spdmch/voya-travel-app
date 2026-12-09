@@ -1449,12 +1449,39 @@ export default function App() {
               }
             }
           }
-          setTours(Array.from(uniqueByTitle.values()));
+          const dedupedTours = Array.from(uniqueByTitle.values());
+          setTours(dedupedTours);
+          setSelectedTour((prev) => (prev ? dedupedTours.find((t) => Number(t.id) === Number(prev.id)) || prev : prev));
           setBackendConnected(true);
         }
       })
       .catch(() => setBackendConnected(false));
   };
+
+  useEffect(() => {
+    let es;
+    let firstEvent = true;
+    let timer = null;
+    try {
+      es = new EventSource("https://voya-travel-feadf-default-rtdb.firebaseio.com/tours.json");
+      const onTourChange = () => {
+        if (firstEvent) {
+          firstEvent = false;
+          return;
+        }
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(() => {
+          fetchToursFromBackend();
+        }, 250);
+      };
+      es.addEventListener("put", onTourChange);
+      es.addEventListener("patch", onTourChange);
+    } catch {}
+    return () => {
+      if (timer) clearTimeout(timer);
+      if (es) es.close();
+    };
+  }, []);
 
   const fetchAllAdminBookings = () => {
     fetch(`${API_URL}/bookings`)
