@@ -482,7 +482,6 @@ function getReferralCodeForUser(userObj) {
   return `VOYA-${prefix || 'VIP'}26`;
 }
 
-// Генератор детермінованого SVG QR-коду на основі рядка
 function QrCodeSvg({ value, size = 132 }) {
   return (
     <img
@@ -781,7 +780,7 @@ export default function App() {
 
   const [bookings, setBookings] = useState([]);
   const [allBookingsAdmin, setAllBookingsAdmin] = useState([]);
-  const [adminTab, setAdminTab] = useState('tours'); // 'tours' | 'bookings' | 'analytics'
+  const [adminTab, setAdminTab] = useState('tours');
   const [bookingFilterStatus, setBookingFilterStatus] = useState('Всі');
   const [adminBookingSearch, setAdminBookingSearch] = useState('');
   const [editingBookingModal, setEditingBookingModal] = useState(null);
@@ -815,7 +814,7 @@ export default function App() {
 
   // Tour Details Modal & Booking Form
   const [selectedTour, setSelectedTour] = useState(null);
-  const [modalContentTab, setModalContentTab] = useState('overview'); // 'overview' | 'itinerary' | 'reviews'
+  const [modalContentTab, setModalContentTab] = useState('overview');
   const [activeGalleryIdx, setActiveGalleryIdx] = useState(0);
   const [promoInput, setPromoInput] = useState('');
   const [appliedPromo, setAppliedPromo] = useState(null);
@@ -838,14 +837,16 @@ export default function App() {
     } catch {}
   }, [currency]);
 
-  // Автоматичне підхоплення реферального коду з URL (?ref=VOYA-...)
+  // Автоматичне підхоплення реферального коду з URL (?ref=VOYA-...) при скануванні QR
   useEffect(() => {
     try {
       const params = new URLSearchParams(window.location.search);
       const ref = params.get('ref');
-      if (ref && !user) {
+      if (ref) {
+        localStorage.removeItem('voya_current_user');
+        setUser(null);
         setAuthMode('register');
-        setAuthForm((prev) => ({ ...prev, referralCode: ref.toUpperCase() }));
+        setAuthForm((prev) => ({ ...prev, referralCode: ref.trim().toUpperCase() }));
         setAuthModalOpen(true);
       }
     } catch {}
@@ -920,12 +921,14 @@ export default function App() {
     }
     localStorage.setItem('voya_current_user', JSON.stringify(user));
 
+    // Перевірка накопичених реферальних миль власника QR-коду на сервері
     const myPrefix = (user.email || '')
-  .split('@')[0]
-  .replace(/[^a-zA-Z0-9]/g, '')
-  .toLowerCase()
-  .slice(0, 6);
-if (myPrefix) {
+      .split('@')[0]
+      .replace(/[^a-zA-Z0-9]/g, '')
+      .toLowerCase()
+      .slice(0, 6);
+
+    if (myPrefix) {
       fetch(`${API_URL}/referrals?prefix=${encodeURIComponent(myPrefix)}`)
         .then((r) => (r.ok ? r.json() : { bonus: 0 }))
         .then((res) => {
@@ -1044,31 +1047,11 @@ if (myPrefix) {
 
       const hasReferral =
         authMode === 'register' && authForm.referralCode.trim().toUpperCase().startsWith('VOYA-');
-      const finalMiles = (data.bonusMiles || 500) + (hasReferral ? 500 : 0);
+      // Беремо баланс напряму з відповіді сервера без подвійного клієнтського додавання
+      const finalMiles = Number(data.bonusMiles) || (hasReferral ? 1000 : 500);
       const tierInfo = resolveLoyaltyTier(finalMiles);
       const finalUser = { ...data, bonusMiles: finalMiles, tier: tierInfo.name };
 
-     if (hasReferral) {
-        fetch(`${API_URL}/users/update`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(finalUser)
-        }).catch(() => {});
-
-        // Нараховуємо +500 миль власнику QR-коду (запрошувачу)
-        const refPrefix = authForm.referralCode
-          .trim()
-          .toUpperCase()
-          .replace(/^VOYA-/, '')
-          .replace(/26$/, '')
-          .toLowerCase();
-
-  if (refPrefix) {
-  fetch(`${API_URL}/referrals?prefix=${encodeURIComponent(refPrefix)}`, {
-    method: 'POST'
-  }).catch(() => {});
-}
-      }
       setUser(finalUser);
       setBackendConnected(true);
       setAuthModalOpen(false);
@@ -1088,7 +1071,7 @@ if (myPrefix) {
         showToast(
           authMode === 'register'
             ? hasReferral
-              ? `Акаунт створено! Нараховано +1000 миль за запрошенням!`
+              ? `Акаунт створено! Нараховано +1000 миль (500 вітальних + 500 бонус)!`
               : `Акаунт створено та збережено! Вітаємо, ${data.name}!`
             : `З поверненням, ${data.name}!`
         );
@@ -1258,7 +1241,6 @@ if (myPrefix) {
             : [...prev, enrichedTour];
         });
 
-        // Сповіщення користувачам, які відстежують ціну на цей тур
         if (oldTour && newPrice < Number(oldTour.price)) {
           addNotification(
             `Зниження ціни на тур!`,
@@ -1809,7 +1791,6 @@ if (myPrefix) {
     };
   }, [bookings]);
 
-  // Admin Low-Seat / Sold-Out Alerts
   const adminSeatAlerts = useMemo(() => {
     const alerts = [];
     tours.forEach((tour) => {
@@ -1838,7 +1819,6 @@ if (myPrefix) {
     return alerts;
   }, [tours, allBookingsAdmin]);
 
-  // Admin Analytics Metrics (Best-selling tours, countries, categories)
   const adminAnalytics = useMemo(() => {
     const active = allBookingsAdmin.filter((b) => b.status !== 'Скасовано');
     const cancelled = allBookingsAdmin.filter((b) => b.status === 'Скасовано');
@@ -1846,7 +1826,6 @@ if (myPrefix) {
     const totalGuests = active.reduce((sum, b) => sum + (Number(b.guests) || 1), 0);
     const avgOrder = active.length > 0 ? Math.round(totalRevenue / active.length) : 0;
 
-    // Топ турів за продажами
     const byTourMap = {};
     active.forEach((b) => {
       const key = b.tourTitle || `Тур #${b.tourId}`;
@@ -1859,7 +1838,6 @@ if (myPrefix) {
     });
     const topTours = Object.values(byTourMap).sort((a, b) => b.revenue - a.revenue);
 
-    // Топ країн
     const byCountryMap = {};
     active.forEach((b) => {
       const key = b.country || 'Інше';
@@ -1869,7 +1847,6 @@ if (myPrefix) {
     });
     const topCountries = Object.values(byCountryMap).sort((a, b) => b.revenue - a.revenue);
 
-    // Топ категорій
     const byCategoryMap = {};
     active.forEach((b) => {
       const matchedTour = tours.find((t) => t.id === b.tourId);
@@ -2872,7 +2849,6 @@ if (myPrefix) {
                       </button>
                     </div>
 
-                    {/* Фільтри за статусом + пошук */}
                     {bookings.length > 0 && (
                       <div className="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="flex flex-wrap items-center gap-1.5">
@@ -3185,7 +3161,6 @@ if (myPrefix) {
               </button>
             </div>
 
-            {/* Admin Seat Capacity Alert Banner */}
             {adminSeatAlerts.length > 0 && (
               <div className="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-start gap-2.5 text-xs text-amber-900">
@@ -3203,7 +3178,6 @@ if (myPrefix) {
               </div>
             )}
 
-            {/* Admin Stats */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-8">
               <div
                 onClick={() => setAdminTab('tours')}
@@ -3242,7 +3216,6 @@ if (myPrefix) {
               </div>
             </div>
 
-            {/* Admin Sub-Navigation Tabs */}
             <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
               <div className="inline-flex flex-wrap bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-xs gap-1">
                 <button
@@ -3287,7 +3260,6 @@ if (myPrefix) {
               </div>
             </div>
 
-            {/* TAB 1: TOURS MANAGEMENT TABLE (WITH DUPLICATE BUTTON) */}
             {adminTab === 'tours' && (
               <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
                 <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
@@ -3369,7 +3341,6 @@ if (myPrefix) {
               </div>
             )}
 
-            {/* TAB 2: ALL CLIENT BOOKINGS TABLE (SEARCH + EDIT + INTERNAL NOTES) */}
             {adminTab === 'bookings' && (
               <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
                 <div className="px-6 py-4 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -3488,11 +3459,9 @@ if (myPrefix) {
               </div>
             )}
 
-            {/* TAB 3: ANALYTICS DASHBOARD (BEST SELLING TOURS, COUNTRIES & CATEGORIES) */}
             {adminTab === 'analytics' && (
               <div className="space-y-6">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                  {/* Chart 1: Best-selling Tours */}
                   <div className="lg:col-span-7 bg-white rounded-3xl p-7 border border-slate-200/80 shadow-sm">
                     <div className="flex items-center justify-between mb-1">
                       <h3 className="text-lg font-black text-slate-900 flex items-center gap-2">
@@ -3540,7 +3509,6 @@ if (myPrefix) {
                     )}
                   </div>
 
-                  {/* Key Metrics Summary */}
                   <div className="lg:col-span-5 bg-white rounded-3xl p-7 border border-slate-200/80 shadow-sm flex flex-col justify-between">
                     <div>
                       <h3 className="text-lg font-black text-slate-900 mb-1">Зведена воронка</h3>
@@ -3576,7 +3544,6 @@ if (myPrefix) {
                   </div>
                 </div>
 
-                {/* Row 2: Sales by Country & Category */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="bg-white rounded-3xl p-7 border border-slate-200/80 shadow-sm">
                     <h3 className="text-base font-black text-slate-900 mb-4">
@@ -4309,7 +4276,6 @@ if (myPrefix) {
                   {selectedTour.title}
                 </h2>
 
-                {/* Content Sub-Tabs */}
                 <div className="flex gap-1.5 bg-slate-100 p-1 rounded-2xl mb-4">
                   {[
                     { id: 'overview', label: 'Опис туру' },
@@ -4418,7 +4384,6 @@ if (myPrefix) {
                   </div>
                 )}
 
-                {/* User Star Rating Box */}
                 <div className="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-bold text-slate-500">
                     {userRatings[selectedTour.id]
@@ -4552,7 +4517,6 @@ if (myPrefix) {
                       </div>
                     </label>
 
-                    {/* Promo Code Input */}
                     <div className="p-3 rounded-2xl bg-white border border-slate-200">
                       <label className="block text-[11px] font-bold uppercase text-slate-400 mb-1.5 flex items-center gap-1">
                         <Tag className="w-3 h-3 text-teal-600" />
