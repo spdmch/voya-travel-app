@@ -749,7 +749,20 @@ function getTourDepartures(tour) {
     { date: `2026-09-${String(12 + (dayOffset % 14)).padStart(2, '0')}`, totalSeats: 10 }
   ];
 }
-
+function getTourRegion(tour) {
+  if (tour?.region) return tour.region;
+  const c = (tour?.country || '').toLowerCase();
+  if (c.includes('норвег') || c.includes('ісланд') || c.includes('швец') || c.includes('фінлянд') || c.includes('канада') || c.includes('аляск')) {
+    return 'Скандинавія';
+  }
+  if (c.includes('япон') || c.includes('сінгапур') || c.includes('індонез') || c.includes('балі') || c.includes('оае') || c.includes('коре') || c.includes('інді') || c.includes('перу') || c.includes('сша')) {
+    return 'Азія';
+  }
+  if (c.includes('мальдив') || c.includes('сейшел') || c.includes('багам') || c.includes('ямайк')) {
+    return 'Океанія';
+  }
+  return 'Європа';
+}
 const DESTINATIONS = [
   {
     region: 'Європа',
@@ -2908,7 +2921,7 @@ export default function App() {
                   <div className="absolute bottom-0 inset-x-0 p-7 flex items-end justify-between text-white">
                     <div>
                       <span className="inline-block px-3 py-1 rounded-full bg-teal-500/90 text-xs font-bold mb-2">
-                        {dest.toursCount} пропозицій
+                        {tours.filter((t) => getTourRegion(t) === dest.region).length} пропозицій
                       </span>
                       <h3 className="text-2xl font-black">{dest.region}</h3>
                       <p className="text-sm text-slate-200 mt-0.5">{dest.subtitle}</p>
