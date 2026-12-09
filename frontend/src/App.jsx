@@ -1331,7 +1331,24 @@ export default function App() {
             localStorage.setItem(priceStorageKey, JSON.stringify(nextPrices));
           } catch {}
 
-          setTours(enriched);
+          // Залізна дедуплікація: якщо сервер повернув дублікат по title або id — залишаємо актуальний один
+          const uniqueByTitle = new Map();
+          for (const t of enriched) {
+            const normTitle = (t.title || "").trim().toLowerCase();
+            if (!uniqueByTitle.has(normTitle)) {
+              uniqueByTitle.set(normTitle, t);
+            } else {
+              const prev = uniqueByTitle.get(normTitle);
+              // Залишаємо актуальніший запис (оновлений/останній) і тихо чистимо дублікат на бекенді
+              const keep = Number(t.id) > Number(prev.id) ? t : prev;
+              const drop = Number(t.id) > Number(prev.id) ? prev : t;
+              uniqueByTitle.set(normTitle, keep);
+              if (Number(drop.id) > 30) {
+                fetch(`${API_URL}/tours/${drop.id}`, { method: "DELETE" }).catch(() => {});
+              }
+            }
+          }
+          setTours(Array.from(uniqueByTitle.values()));
           setBackendConnected(true);
         }
       })
