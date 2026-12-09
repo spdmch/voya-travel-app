@@ -1047,7 +1047,7 @@ export default function App() {
   const [watchedTourIds, setWatchedTourIds] = useState(() => {
     try {
       const savedUser = JSON.parse(localStorage.getItem("voya_current_user") || "null");
-      const key = `voya_watched_tours_${savedUser?.email || "guest"}`;
+      const key = `voya_watched_tours_${(savedUser?.email || "guest").trim().toLowerCase()}`;
       const raw = localStorage.getItem(key);
       return raw ? JSON.parse(raw) : [];
     } catch {
@@ -1063,7 +1063,7 @@ export default function App() {
   const [notifications, setNotifications] = useState(() => {
     try {
       const savedUser = JSON.parse(localStorage.getItem("voya_current_user") || "null");
-      const key = `voya_notifications_${savedUser?.email || "guest"}`;
+      const key = `voya_notifications_${(savedUser?.email || "guest").trim().toLowerCase()}`;
       const raw = localStorage.getItem(key);
       return raw
         ? JSON.parse(raw)
@@ -1289,7 +1289,7 @@ export default function App() {
           });
 
           try {
-            const userEmail = user?.email || 'guest';
+            const userEmail = (user?.email || "guest").trim().toLowerCase();
             const priceStorageKey = `voya_tour_prices_${userEmail}`;
             const prevPricesRaw = localStorage.getItem(priceStorageKey);
             const prevPrices = prevPricesRaw ? JSON.parse(prevPricesRaw) : {};
@@ -1348,7 +1348,7 @@ export default function App() {
   };
 
   useEffect(() => {
-    const userKey = user?.email || "guest";
+    const userKey = (user?.email || "guest").trim().toLowerCase();
     setSavedIds(loadSavedIdsForUser(user));
     try {
       const wRaw = localStorage.getItem(`voya_watched_tours_${userKey}`);
@@ -1719,7 +1719,7 @@ export default function App() {
           for (let i = 0; i < localStorage.length; i++) {
             const k = localStorage.key(i);
             if (k && k.startsWith("voya_watched_tours_")) {
-              const targetEmail = k.replace("voya_watched_tours_", "");
+              const targetEmail = k.replace("voya_watched_tours_", "").trim().toLowerCase();
               if (!targetEmail || targetEmail === "admin@voya.travel") continue;
               const watchedList = JSON.parse(localStorage.getItem(k) || "[]");
               if (watchedList.includes(enrichedTour.id)) {
@@ -1848,38 +1848,45 @@ export default function App() {
   };
 
   const toggleWatchTour = (arg1, arg2) => {
-    const e = arg1?.stopPropagation ? arg1 : arg2;
-    const tour = arg1?.id ? arg1 : arg2;
+    const e = arg1?.stopPropagation ? arg1 : arg2?.stopPropagation ? arg2 : null;
     e?.stopPropagation?.();
-    if (!tour?.id) return;
 
-    const userKey = user?.email || "guest";
+    const candidate = arg1?.stopPropagation ? arg2 : arg1;
+    const resolvedTour =
+      typeof candidate === "object" && candidate !== null
+        ? candidate
+        : tours.find((t) => Number(t.id) === Number(candidate)) ||
+          (Number(candidate) ? { id: Number(candidate), title: "Тур", price: 0 } : null);
+
+    if (!resolvedTour?.id) return;
+    const targetId = Number(resolvedTour.id);
+
+    const userKey = (user?.email || "guest").trim().toLowerCase();
     const watchStorageKey = `voya_watched_tours_${userKey}`;
     const priceWatchStorageKey = `voya_watched_prices_${userKey}`;
 
     setWatchedTourIds((prev) => {
-      const exists = prev.includes(tour.id);
-      const next = exists ? prev.filter((id) => id !== tour.id) : [...prev, tour.id];
+      const normalizedPrev = prev.map(Number);
+      const exists = normalizedPrev.includes(targetId);
+      const next = exists
+        ? normalizedPrev.filter((id) => id !== targetId)
+        : [...normalizedPrev, targetId];
       try {
         localStorage.setItem(watchStorageKey, JSON.stringify(next));
         const wpRaw = localStorage.getItem(priceWatchStorageKey);
         const wp = wpRaw ? JSON.parse(wpRaw) : {};
         if (!exists) {
-          wp[tour.id] = Number(tour.price);
+          wp[targetId] = Number(resolvedTour.price || 0);
         } else {
-          delete wp[tour.id];
+          delete wp[targetId];
         }
         localStorage.setItem(priceWatchStorageKey, JSON.stringify(wp));
       } catch {}
-      if (!exists) {
-        addNotification(
-          `Відстеження увімкнено`,
-          `Ми повідомимо вас, якщо зміниться ціна або кількість місць на тур «${tour.title}» (поточна ціна: $${tour.price}).`
-        );
-        showToast('Сповіщення про зміну ціни та місць увімкнено');
-      } else {
-        showToast('Відстеження туру вимкнено');
-      }
+      showToast(
+        exists
+          ? `Сповіщення для туру «${resolvedTour.title}» вимкнено`
+          : `Ви стежите за ціною туру «${resolvedTour.title}»`
+      );
       return next;
     });
   };
