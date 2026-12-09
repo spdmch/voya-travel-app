@@ -1338,23 +1338,6 @@ export default function App() {
   };
 
   useEffect(() => {
-    const userKey = currentUser?.email || "guest";
-    try {
-      const raw = localStorage.getItem(`voya_watched_tours_${userKey}`);
-      setWatchedTourIds(raw ? JSON.parse(raw) : []);
-      const notifRaw = localStorage.getItem(`voya_notifications_${userKey}`);
-      setNotifications(notifRaw ? JSON.parse(notifRaw) : []);
-    } catch {
-      setWatchedTourIds([]);
-    }
-    fetchToursFromBackend();
-    const timer = setInterval(() => {
-      fetchToursFromBackend();
-    }, 15000);
-    return () => clearInterval(timer);
-  }, [currentUser?.email]);
-
-  useEffect(() => {
     setSavedIds(loadSavedIdsForUser(user));
   }, [user?.email]);
 
