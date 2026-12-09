@@ -1258,7 +1258,7 @@ export default function App() {
     });
   };
 
-const fetchToursFromBackend = () => {
+  const fetchToursFromBackend = () => {
     fetch(`${API_URL}/tours`)
       .then((res) => res.json())
       .then((data) => {
@@ -1279,25 +1279,37 @@ const fetchToursFromBackend = () => {
           });
 
           try {
-            const prevPricesRaw = localStorage.getItem('voya_tour_prices');
+            const userEmail = currentUser?.email || 'guest';
+            const priceStorageKey = `voya_tour_prices_${userEmail}`;
+            const prevPricesRaw = localStorage.getItem(priceStorageKey);
             const prevPrices = prevPricesRaw ? JSON.parse(prevPricesRaw) : {};
+
             const watchedRaw = localStorage.getItem('voya_watched_tours');
             const watchedIds = watchedRaw ? JSON.parse(watchedRaw) : [];
+            const wpRaw = localStorage.getItem('voya_watched_prices');
+            const watchedPrices = wpRaw ? JSON.parse(wpRaw) : {};
             const savedList = loadSavedIdsForUser(currentUser);
             const trackedIds = Array.from(new Set([...watchedIds, ...savedList]));
 
-            if (Object.keys(prevPrices).length > 0) {
+            if (userEmail !== 'admin@voya.travel') {
               enriched.forEach((tour) => {
-                const oldPrice = Number(prevPrices[tour.id]);
                 const newPrice = Number(tour.price);
-                const isTracked = trackedIds.length === 0 || trackedIds.includes(tour.id);
-                if (oldPrice && newPrice < oldPrice && isTracked) {
-                  const diff = oldPrice - newPrice;
+                const baselinePrice = Number(
+                  prevPrices[tour.id] || watchedPrices[tour.id] || 0
+                );
+                const isTracked = trackedIds.includes(tour.id);
+
+                if (baselinePrice > 0 && newPrice < baselinePrice && isTracked) {
+                  const diff = baselinePrice - newPrice;
                   addNotification(
                     `Зниження ціни на тур! (-$${diff})`,
-                    `Маршрут «${tour.title}» подешевшав з $${oldPrice} до $${newPrice}!`
+                    `Маршрут «${tour.title}» подешевшав з $${baselinePrice} до $${newPrice}!`
                   );
-                  showToast(`Знижка на тур «${tour.title}»: нова ціна $${newPrice}!`);
+                  showToast(`Знижка на відстежуваний тур «${tour.title}»: нова ціна $${newPrice}!`);
+                  if (watchedPrices[tour.id]) {
+                    watchedPrices[tour.id] = newPrice;
+                    localStorage.setItem('voya_watched_prices', JSON.stringify(watchedPrices));
+                  }
                 }
               });
             }
@@ -1306,7 +1318,7 @@ const fetchToursFromBackend = () => {
             enriched.forEach((t) => {
               nextPrices[t.id] = Number(t.price);
             });
-            localStorage.setItem('voya_tour_prices', JSON.stringify(nextPrices));
+            localStorage.setItem(priceStorageKey, JSON.stringify(nextPrices));
           } catch {}
 
           setTours(enriched);
@@ -1756,18 +1768,26 @@ const fetchToursFromBackend = () => {
     });
   };
 
-  const toggleWatchTour = (e, tour) => {
+  const toggleWatchTour = (tour, e) => {
     e?.stopPropagation();
     setWatchedTourIds((prev) => {
       const exists = prev.includes(tour.id);
       const next = exists ? prev.filter((id) => id !== tour.id) : [...prev, tour.id];
       try {
         localStorage.setItem('voya_watched_tours', JSON.stringify(next));
+        const wpRaw = localStorage.getItem('voya_watched_prices');
+        const wp = wpRaw ? JSON.parse(wpRaw) : {};
+        if (!exists) {
+          wp[tour.id] = Number(tour.price);
+        } else {
+          delete wp[tour.id];
+        }
+        localStorage.setItem('voya_watched_prices', JSON.stringify(wp));
       } catch {}
       if (!exists) {
         addNotification(
           `Відстеження увімкнено`,
-          `Ми повідомимо вас, якщо зміниться ціна або кількість місць на тур «${tour.title}».`
+          `Ми повідомимо вас, якщо зміниться ціна або кількість місць на тур «${tour.title}» (поточна ціна: $${tour.price}).`
         );
         showToast('Сповіщення про зміну ціни та місць увімкнено');
       } else {
