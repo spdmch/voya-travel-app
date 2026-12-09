@@ -925,26 +925,28 @@ export default function App() {
   .replace(/[^a-zA-Z0-9]/g, '')
   .toLowerCase()
   .slice(0, 6);
-const pendingRewards = JSON.parse(localStorage.getItem('voya_referral_rewards') || '{}');
-if (myPrefix && pendingRewards[myPrefix] > 0) {
-  const bonus = pendingRewards[myPrefix];
-  delete pendingRewards[myPrefix];
-  localStorage.setItem('voya_referral_rewards', JSON.stringify(pendingRewards));
-
-  const nextMiles = (Number(user.bonusMiles) || 0) + bonus;
-  const rewardedUser = {
-    ...user,
-    bonusMiles: nextMiles,
-    tier: resolveLoyaltyTier(nextMiles).name
-  };
-  setUser(rewardedUser);
-  fetch(`${API_URL}/users/update`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(rewardedUser)
-  }).catch(() => {});
-  showToast(`Нараховано +${bonus} миль за запрошення друга!`);
-}
+if (myPrefix) {
+      fetch(`${API_URL}/referrals?prefix=${encodeURIComponent(myPrefix)}`)
+        .then((r) => (r.ok ? r.json() : { bonus: 0 }))
+        .then((res) => {
+          if (res.bonus > 0) {
+            const nextMiles = (Number(user.bonusMiles) || 0) + res.bonus;
+            const rewardedUser = {
+              ...user,
+              bonusMiles: nextMiles,
+              tier: resolveLoyaltyTier(nextMiles).name
+            };
+            setUser(rewardedUser);
+            fetch(`${API_URL}/users/update`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(rewardedUser)
+            }).catch(() => {});
+            showToast(`Нараховано +${res.bonus} миль за запрошення друга!`);
+          }
+        })
+        .catch(() => {});
+    }
 
     fetch(`${API_URL}/bookings?email=${encodeURIComponent(user.email)}`)
       .then((res) => res.json())
@@ -1061,40 +1063,11 @@ if (myPrefix && pendingRewards[myPrefix] > 0) {
           .replace(/26$/, '')
           .toLowerCase();
 
-        if (refPrefix) {
-          // 1. Зберігаємо бонус локально (спрацює при вході власника коду)
-          const pending = JSON.parse(localStorage.getItem('voya_referral_rewards') || '{}');
-          pending[refPrefix] = (pending[refPrefix] || 0) + 500;
-          localStorage.setItem('voya_referral_rewards', JSON.stringify(pending));
-
-          // 2. Оновлюємо баланс запрошувача на бекенді
-          fetch(`${API_URL}/users`)
-            .then((r) => (r.ok ? r.json() : []))
-            .then((data) => {
-              const list = Array.isArray(data) ? data : (data?.users || []);
-              const inviter = list.find((u) => {
-                const userPrefix = (u.email || '')
-                  .split('@')[0]
-                  .replace(/[^a-zA-Z0-9]/g, '')
-                  .toLowerCase()
-                  .slice(0, 6);
-                return userPrefix === refPrefix && u.email !== finalUser.email;
-              });
-              if (inviter) {
-                const updatedInviterMiles = (Number(inviter.bonusMiles) || 0) + 500;
-                const updatedInviter = {
-                  ...inviter,
-                  bonusMiles: updatedInviterMiles,
-                  tier: resolveLoyaltyTier(updatedInviterMiles).name
-                };
-                fetch(`${API_URL}/users/update`, {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify(updatedInviter)
-                }).catch(() => {});
-              }
-            })
-            .catch(() => {});
+  
+         if (refPrefix) {
+          fetch(`${API_URL}/referrals?prefix=${encodeURIComponent(refPrefix)}`, {
+            method: 'POST'
+          }).catch(() => {});
         }
       }
       setUser(finalUser);
