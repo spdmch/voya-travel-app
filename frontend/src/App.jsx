@@ -495,51 +495,6 @@ function QrCodeSvg({ value, size = 132 }) {
   );
 }
 
-    const isFinder = (r, c) => {
-      const inTopLeft = r < 7 && c < 7;
-      const inTopRight = r < 7 && c >= grid - 7;
-      const inBottomLeft = r >= grid - 7 && c < 7;
-      if (!inTopLeft && !inTopRight && !inBottomLeft) return null;
-      const lr = inBottomLeft ? r - (grid - 7) : r;
-      const lc = inTopRight ? c - (grid - 7) : c;
-      if (lr === 0 || lr === 6 || lc === 0 || lc === 6) return true;
-      if (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4) return true;
-      return false;
-    };
-
-    const list = [];
-    for (let r = 0; r < grid; r++) {
-      for (let c = 0; c < grid; c++) {
-        const finder = isFinder(r, c);
-        if (finder !== null) {
-          if (finder) list.push({ r, c });
-        } else {
-          const seed = Math.abs(Math.imul(hash ^ (r * 31 + c * 17), 2654435761));
-          if (seed % 3 === 0 || (r + c + (hash & 7)) % 5 === 0) {
-            list.push({ r, c });
-          }
-        }
-      }
-    }
-    return list;
-  }, [value]);
-
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox={`0 0 ${grid} ${grid}`}
-      className={`bg-white p-1.5 rounded-xl border border-slate-200 ${className}`}
-      shapeRendering="crispEdges"
-    >
-      <rect width={grid} height={grid} fill="#ffffff" />
-      {cells.map((cell, idx) => (
-        <rect key={idx} x={cell.c} y={cell.r} width={1} height={1} fill="#0f172a" />
-      ))}
-    </svg>
-  );
-}
-
 // --- VOUCHER GENERATOR WITH QR & PRINT PDF ---
 function downloadElectronicVoucher(booking, userObj) {
   const qrPayload = encodeURIComponent(`VOYA-VOUCHER|${booking.id}|${booking.startDate}|${booking.customerEmail || ''}`);
