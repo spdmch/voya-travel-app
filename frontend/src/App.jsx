@@ -1059,6 +1059,102 @@ export default function App() {
   const [selectedMapTourId, setSelectedMapTourId] = useState(1);
   const [mapRegionFocus, setMapRegionFocus] = useState("all");
   const [mapZoom, setMapZoom] = useState(1);
+  const [geoCache, setGeoCache] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("voya_geo_cache") || "{}");
+    } catch {
+      return {};
+    }
+  });
+
+  useEffect(() => {
+    const missingCountries = Array.from(
+      new Set(
+        tours
+          .map((t) => (t.country || "").split("/")[0].trim())
+          .filter((c) => c && !geoCache[c.toLowerCase()])
+      )
+    );
+    if (missingCountries.length === 0) return;
+
+    let cancelled = false;
+    (async () => {
+      const updates = {};
+      for (const countryName of missingCountries) {
+        try {
+          const res = await fetch(
+            `https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=uk,en&q=${encodeURIComponent(countryName)}`
+          );
+          const data = await res.json();
+          if (Array.isArray(data) && data[0]?.lat && data[0]?.lon) {
+            updates[countryName.toLowerCase()] = {
+              lat: parseFloat(data[0].lat),
+              lng: parseFloat(data[0].lon)
+            };
+          }
+        } catch {}
+      }
+      if (!cancelled && Object.keys(updates).length > 0) {
+        setGeoCache((prev) => {
+          const next = { ...prev, ...updates };
+          try {
+            localStorage.setItem("voya_geo_cache", JSON.stringify(next));
+          } catch {}
+          return next;
+        });
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [tours, geoCache]);
+
+  const getRealWorldCoords = (tour) => {
+    const primaryCountry = (tour?.country || "").split("/")[0].trim().toLowerCase();
+    const cached = geoCache[primaryCountry];
+    let lat = null, lng = null;
+
+    if (typeof tour?.lat === "number" && typeof tour?.lng === "number") {
+      lat = tour.lat; lng = tour.lng;
+    } else if (cached && typeof cached.lat === "number" && typeof cached.lng === "number") {
+      lat = cached.lat; lng = cached.lng;
+    } else {
+      const title = (tour?.title || "").toLowerCase();
+      const country = (tour?.country || "").toLowerCase();
+      if (title.includes("амальфі") || title.includes("рим") || country.includes("італія")) { lat = 41.9; lng = 12.5; }
+      else if (title.includes("кіото") || title.includes("токіо") || country.includes("японія")) { lat = 35.7; lng = 139.7; }
+      else if (country.includes("норвегія")) { lat = 60.4; lng = 5.3; }
+      else if (country.includes("німеччина")) { lat = 48.1; lng = 11.6; }
+      else if (country.includes("мальдіви")) { lat = 3.2; lng = 73.2; }
+      else if (country.includes("ісландія")) { lat = 64.9; lng = -19.0; }
+      else if (country.includes("іспанія")) { lat = 40.4; lng = -3.7; }
+      else if (country.includes("франція")) { lat = 46.6; lng = 2.3; }
+      else if (country.includes("греція") || country.includes("туреччина")) { lat = 37.9; lng = 23.7; }
+      else if (country.includes("індонезія")) { lat = -8.4; lng = 115.2; }
+      else if (country.includes("сейшели")) { lat = -4.6; lng = 55.4; }
+      else if (country.includes("оае")) { lat = 25.2; lng = 55.3; }
+      else if (country.includes("марокко")) { lat = 31.6; lng = -8.0; }
+      else if (country.includes("перу")) { lat = -13.5; lng = -71.9; }
+      else if (country.includes("сінгапур")) { lat = 1.35; lng = 103.8; }
+      else if (country.includes("велика британія")) { lat = 51.5; lng = -0.1; }
+      else if (country.includes("багами") || country.includes("ямайка")) { lat = 25.0; lng = -77.4; }
+      else if (country.includes("швеція") || country.includes("фінляндія")) { lat = 60.2; lng = 24.9; }
+      else if (country.includes("канада")) { lat = 51.1; lng = -115.5; }
+      else if (country.includes("сша")) { lat = 37.8; lng = -122.4; }
+      else if (country.includes("швейцарія")) { lat = 46.8; lng = 8.2; }
+      else if (country.includes("індія")) { lat = 26.9; lng = 75.8; }
+      else if (country.includes("угорщина")) { lat = 47.5; lng = 19.0; }
+      else if (country.includes("південна корея")) { lat = 37.5; lng = 127.0; }
+      else { lat = 25; lng = 15; }
+    }
+
+    const jitterAngle = ((Number(tour?.id) || 1) * 137.5) * (Math.PI / 180);
+    const jitterRadius = ((Number(tour?.id) || 1) % 3) * 0.5;
+    const x = ((lng + 180) / 360) * 100 + Math.cos(jitterAngle) * jitterRadius;
+    const y = ((90 - lat) / 180) * 100 + Math.sin(jitterAngle) * jitterRadius;
+    return { x: Math.max(4, Math.min(96, x)), y: Math.max(8, Math.min(92, y)) };
+  };
 
   // Notifications Center
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -3047,10 +3143,10 @@ export default function App() {
                 <div className="flex flex-wrap items-center gap-2">
                   {[
                     { id: "all", label: "Весь світ", zoom: 1, origin: "50% 50%" },
-                    { id: "europe", label: "Європа", zoom: 2.15, origin: "48% 26%" },
-                    { id: "asia", label: "Азія та Океанія", zoom: 1.85, origin: "78% 44%" },
-                    { id: "americas", label: "Америка", zoom: 1.8, origin: "23% 45%" },
-                    { id: "mea", label: "Близький Схід та Африка", zoom: 1.95, origin: "56% 52%" }
+                    { id: "europe", label: "Європа", zoom: 2.15, origin: "53% 24%" },
+                    { id: "asia", label: "Азія та Океанія", zoom: 1.85, origin: "81% 45%" },
+                    { id: "americas", label: "Америка", zoom: 1.8, origin: "24% 44%" },
+                    { id: "mea", label: "Близький Схід та Африка", zoom: 1.95, origin: "60% 48%" }
                   ].map((reg) => (
                     <button
                       key={reg.id}
@@ -3106,7 +3202,7 @@ export default function App() {
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-                <div className="lg:col-span-8 relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 h-[380px] sm:h-[450px] select-none">
+                <div className="lg:col-span-8 relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 aspect-[2/1] min-h-[280px] max-h-[460px] w-full select-none">
                   {/* Декоративна координатна сітка */}
                   <div
                     className="absolute inset-0 opacity-15 pointer-events-none"
@@ -3129,39 +3225,26 @@ export default function App() {
                       transform: `scale(${mapZoom})`,
                       transformOrigin:
                         mapRegionFocus === "europe"
-                          ? "48% 26%"
+                          ? "53% 24%"
                           : mapRegionFocus === "asia"
-                          ? "78% 44%"
+                          ? "81% 45%"
                           : mapRegionFocus === "americas"
-                          ? "23% 45%"
+                          ? "24% 44%"
                           : mapRegionFocus === "mea"
-                          ? "56% 52%"
+                          ? "60% 48%"
                           : "50% 50%"
                     }}
                   >
-                    <svg
-                      viewBox="0 0 1000 500"
-                      className="w-full h-full object-cover opacity-40 text-teal-400"
-                      fill="currentColor"
-                    >
-                      {/* Північна Америка */}
-                      <path d="M95,95 Q175,65 265,98 T335,168 L288,232 L212,224 L145,178 Z" />
-                      {/* Південна Америка */}
-                      <path d="M262,258 Q318,268 338,332 T292,445 L248,422 L238,318 Z" />
-                      {/* Гренландія / Ісландія */}
-                      <path d="M355,62 Q395,52 415,72 L392,94 L355,86 Z" />
-                      {/* Європа */}
-                      <path d="M438,88 Q522,66 588,98 T612,172 L532,192 L448,172 Z" />
-                      {/* Африка */}
-                      <path d="M458,202 Q542,192 585,252 T552,385 L488,372 L448,272 Z" />
-                      {/* Азія */}
-                      <path d="M598,96 Q748,74 872,128 T902,245 L762,265 L628,212 Z" />
-                      {/* Австралія та Океанія */}
-                      <path d="M772,322 Q855,310 896,362 T842,425 L768,402 Z" />
-                    </svg>
+                    <img
+                      src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Equirectangular_projection_SW.jpg/1600px-Equirectangular_projection_SW.jpg"
+                      alt="Реальна карта світу"
+                      draggable={false}
+                      className="w-full h-full object-fill opacity-80 brightness-90 contrast-125 saturate-75 pointer-events-none"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-b from-slate-950/35 via-transparent to-slate-950/50 pointer-events-none" />
 
                     {tours.map((t) => {
-                      const coords = t.mapCoords || { x: 50, y: 40 };
+                      const coords = getRealWorldCoords(t);
                       const isSelected = selectedMapTour?.id === t.id;
                       const inverseScale = 1 / Math.pow(mapZoom, 0.72);
                       return (
