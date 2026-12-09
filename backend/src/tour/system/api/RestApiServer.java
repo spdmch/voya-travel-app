@@ -9,7 +9,9 @@ import java.net.InetSocketAddress;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -21,6 +23,7 @@ import tour.system.entity.User;
 public class RestApiServer {
     private static final Pattern EMAIL_PATTERN =
             Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
+    private static final Map<String, Integer> PENDING_REFERRALS = new ConcurrentHashMap<>();
 
     public static void main(String[] args) throws IOException {
         String portEnv = System.getenv("PORT");
@@ -90,6 +93,7 @@ public class RestApiServer {
                 String password = extractStr(body, "password", "");
                 String phone = extractStr(body, "phone", "").trim();
                 String avatarUrl = extractStr(body, "avatarUrl", "").trim();
+                String referralCode = extractStr(body, "referralCode", "").trim().toUpperCase();
 
                 if (name.length() < 2) {
                     sendJson(exchange, 400, "{\"error\":\"Вкажіть коректне ім'я та прізвище\"}");
@@ -115,8 +119,17 @@ public class RestApiServer {
 
                 String id = "USR-" + (1000 + new Random().nextInt(9000));
                 String role = email.equals("admin@voya.travel") ? "admin" : "user";
-                User newUser = new User(id, name, email, password, phone, "VOYA Member", 500, role, avatarUrl);
+                int startMiles = !referralCode.isEmpty() ? 1000 : 500;
+                User newUser = new User(id, name, email, password, phone, "VOYA Member", startMiles, role, avatarUrl);
                 FirebaseDB.saveUser(newUser);
+
+                if (!referralCode.isEmpty()) {
+                    String prefix = referralCode.replaceFirst("^VOYA-", "").replaceFirst("26$", "").toLowerCase();
+                    if (!prefix.isEmpty()) {
+                        PENDING_REFERRALS.merge(prefix, 500, Integer::sum);
+                    }
+                }
+
                 sendJson(exchange, 201, newUser.toPublicJson());
             }
         });
@@ -182,7 +195,36 @@ public class RestApiServer {
             }
         });
 
-        // 5. BOOKINGS
+        // 5. REFERRALS (cross-device bonus miles for QR owner)
+        server.createContext("/api/referrals", exchange -> {
+            addCors(exchange);
+            String method = exchange.getRequestMethod();
+            if ("OPTIONS".equalsIgnoreCase(method)) {
+                exchange.sendResponseHeaders(204, -1);
+                return;
+            }
+            String query = exchange.getRequestURI().getQuery();
+            String prefix = "";
+            if (query != null && query.contains("prefix=")) {
+                for (String param : query.split("&")) {
+                    if (param.startsWith("prefix=")) {
+                        prefix = URLDecoder.decode(param.substring(7), StandardCharsets.UTF_8).toLowerCase();
+                    }
+                }
+            }
+            if ("POST".equalsIgnoreCase(method)) {
+                if (!prefix.isEmpty()) {
+                    PENDING_REFERRALS.merge(prefix, 500, Integer::sum);
+                }
+                sendJson(exchange, 200, "{\"ok\":true}");
+            } else if ("GET".equalsIgnoreCase(method)) {
+                int bonus = (!prefix.isEmpty() && PENDING_REFERRALS.containsKey(prefix))
+                        ? PENDING_REFERRALS.remove(prefix) : 0;
+                sendJson(exchange, 200, "{\"bonus\":" + bonus + "}");
+            }
+        });
+
+        // 6. BOOKINGS
         server.createContext("/api/bookings", exchange -> {
             addCors(exchange);
             String method = exchange.getRequestMethod();
@@ -254,8 +296,7 @@ public class RestApiServer {
         exchange.getResponseHeaders().add("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");
         exchange.getResponseHeaders().add("Access-Control-Allow-Headers", "Content-Type");
     }
-
-    private static void sendJson(HttpExchange exchange, int code, String response) throws IOException {
+private static void sendJson(HttpExchange exchange, int code, String response) throws IOException {
         byte[] bytes = response.getBytes(StandardCharsets.UTF_8);
         exchange.getResponseHeaders().add("Content-Type", "application/json; charset=UTF-8");
         exchange.sendResponseHeaders(code, bytes.length);
