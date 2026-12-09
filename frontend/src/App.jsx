@@ -564,6 +564,8 @@ export default function App() {
   const [adminTab, setAdminTab] = useState('tours'); // 'tours' | 'bookings'
   const [bookingFilterStatus, setBookingFilterStatus] = useState('Всі');
   const [profileTab, setProfileTab] = useState('bookings');
+  const [userBookingFilter, setUserBookingFilter] = useState('Всі'); // 'Всі' | 'Підтверджено' | 'Скасовано'
+  const [userBookingSearch, setUserBookingSearch] = useState('');
   const [profileError, setProfileError] = useState('');
 
   // Admin Tour Editor Modal
@@ -1103,6 +1105,7 @@ export default function App() {
     setSelectedTour(null);
     setActivePage('profile');
     setProfileTab('bookings');
+    setUserBookingFilter('Всі');
     showToast(
       `Бронювання ${newBooking.id} збережено! Нараховано +${bookingPricing.earnedMiles} миль`
     );
@@ -1213,6 +1216,38 @@ export default function App() {
     if (bookingFilterStatus === 'Всі') return allBookingsAdmin;
     return allBookingsAdmin.filter((b) => b.status === bookingFilterStatus);
   }, [allBookingsAdmin, bookingFilterStatus]);
+
+  const filteredUserBookings = useMemo(() => {
+    return bookings
+      .filter((b) =>
+        userBookingFilter === 'Всі' ? true : b.status === userBookingFilter
+      )
+      .filter((b) => {
+        if (!userBookingSearch.trim()) return true;
+        const q = userBookingSearch.toLowerCase();
+        return (
+          b.id?.toLowerCase().includes(q) ||
+          b.tourTitle?.toLowerCase().includes(q) ||
+          b.country?.toLowerCase().includes(q)
+        );
+      })
+      .sort((a, b) => {
+        if (userBookingFilter === 'Всі' && a.status !== b.status) {
+          return a.status === 'Підтверджено' ? -1 : 1;
+        }
+        return 0;
+      });
+  }, [bookings, userBookingFilter, userBookingSearch]);
+
+  const userBookingCounts = useMemo(() => {
+    const confirmed = bookings.filter((b) => b.status === 'Підтверджено').length;
+    const cancelled = bookings.filter((b) => b.status === 'Скасовано').length;
+    return {
+      all: bookings.length,
+      confirmed,
+      cancelled
+    };
+  }, [bookings]);
 
   const isAdmin = user?.role === 'admin' || user?.email === 'admin@voya.travel';
 
@@ -1881,8 +1916,18 @@ export default function App() {
                   {/* Cabinet Menu */}
                   <div className="space-y-1.5">
                     {[
-                      { id: 'bookings', label: 'Мої бронювання', count: bookings.length, icon: Ticket },
-                      { id: 'saved', label: 'Збережені тури', count: savedToursList.length, icon: Heart },
+                      {
+                        id: 'bookings',
+                        label: 'Мої бронювання',
+                        count: userBookingCounts.confirmed,
+                        icon: Ticket
+                      },
+                      {
+                        id: 'saved',
+                        label: 'Збережені тури',
+                        count: savedToursList.length,
+                        icon: Heart
+                      },
                       { id: 'settings', label: 'Особисті дані та фото', icon: UserCheck }
                     ].map((tab) => {
                       const Icon = tab.icon;
@@ -1926,7 +1971,7 @@ export default function App() {
               <div className="lg:col-span-8">
                 {profileTab === 'bookings' && (
                   <div className="space-y-5">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
                       <h2 className="text-2xl font-black text-slate-900">Мої бронювання</h2>
                       <button
                         onClick={() => setActivePage('catalog')}
@@ -1936,16 +1981,86 @@ export default function App() {
                       </button>
                     </div>
 
+                    {/* Фільтри за статусом + пошук */}
+                    {bookings.length > 0 && (
+                      <div className="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {[
+                            { id: 'Всі', label: 'Усі', count: userBookingCounts.all },
+                            {
+                              id: 'Підтверджено',
+                              label: 'Активні',
+                              count: userBookingCounts.confirmed
+                            },
+                            {
+                              id: 'Скасовано',
+                              label: 'Скасовані',
+                              count: userBookingCounts.cancelled
+                            }
+                          ].map((tab) => (
+                            <button
+                              key={tab.id}
+                              onClick={() => setUserBookingFilter(tab.id)}
+                              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition ${
+                                userBookingFilter === tab.id
+                                  ? 'bg-slate-900 text-white shadow-xs'
+                                  : 'bg-slate-100/80 text-slate-600 hover:bg-slate-200/70'
+                              }`}
+                            >
+                              <span>{tab.label}</span>
+                              <span
+                                className={`px-1.5 py-0.5 rounded-full text-[10px] ${
+                                  userBookingFilter === tab.id
+                                    ? 'bg-white/20 text-white'
+                                    : 'bg-white text-slate-700'
+                                }`}
+                              >
+                                {tab.count}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+
+                        <div className="relative sm:w-56">
+                          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                          <input
+                            type="text"
+                            value={userBookingSearch}
+                            onChange={(e) => setUserBookingSearch(e.target.value)}
+                            placeholder="Код або країна..."
+                            className="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium focus:outline-none focus:border-teal-500"
+                          />
+                        </div>
+                      </div>
+                    )}
+
                     {bookings.length === 0 ? (
                       <div className="bg-white rounded-3xl p-12 text-center border border-slate-200">
                         <Ticket className="w-12 h-12 text-slate-300 mx-auto mb-3" />
                         <p className="font-bold text-slate-800">У вас поки немає активних бронювань</p>
                       </div>
+                    ) : filteredUserBookings.length === 0 ? (
+                      <div className="bg-white rounded-3xl p-10 text-center border border-slate-200">
+                        <p className="font-bold text-slate-800">
+                          За обраним фільтром бронювань не знайдено
+                        </p>
+                        <button
+                          onClick={() => {
+                            setUserBookingFilter('Всі');
+                            setUserBookingSearch('');
+                          }}
+                          className="mt-3 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 transition"
+                        >
+                          Скинути фільтри
+                        </button>
+                      </div>
                     ) : (
-                      bookings.map((b) => (
+                      filteredUserBookings.map((b) => (
                         <div
                           key={b.id}
-                          className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row gap-5"
+                          className={`bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row gap-5 transition ${
+                            b.status === 'Скасовано' ? 'opacity-75' : ''
+                          }`}
                         >
                           <img
                             src={b.imageUrl}
