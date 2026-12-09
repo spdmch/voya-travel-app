@@ -1339,7 +1339,11 @@ export default function App() {
 
   useEffect(() => {
     fetchToursFromBackend();
-  }, []);
+    const timer = setInterval(() => {
+      fetchToursFromBackend();
+    }, 15000);
+    return () => clearInterval(timer);
+  }, [currentUser?.email]);
 
   useEffect(() => {
     setSavedIds(loadSavedIdsForUser(user));
@@ -4672,7 +4676,7 @@ export default function App() {
                   </span>
                   <button
                     type="button"
-                    onClick={(e) => toggleWatchTour(e, selectedTour)}
+                    onClick={(e) => toggleWatchTour(selectedTour, e)}
                     className={`absolute top-3 right-3 px-3 py-1.5 rounded-full backdrop-blur-md text-xs font-bold flex items-center gap-1.5 transition ${
                       watchedTourIds.includes(selectedTour.id)
                         ? 'bg-teal-600 text-white'
