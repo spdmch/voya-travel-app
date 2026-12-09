@@ -5,7 +5,7 @@ import {
   X, ArrowRight, Award, Ticket, SlidersHorizontal, Phone, Mail,
   Clock, Utensils, ChevronRight, LogOut, UserCheck,
   LogIn, UserPlus, AlertCircle, Plus, Pencil, Trash2, Shield,
-  Image as ImageIcon, Upload, Ban, Crown, Gift, FileDown, Percent
+  Image as ImageIcon, Upload, Ban, Crown, Gift, FileDown
 } from 'lucide-react';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api';
@@ -85,6 +85,11 @@ const INITIAL_TOURS = [
     price: 1290,
     rating: 4.9,
     reviewsCount: 142,
+    departures: [
+      { date: '2026-07-12', totalSeats: 8 },
+      { date: '2026-07-26', totalSeats: 6 },
+      { date: '2026-08-09', totalSeats: 10 }
+    ],
     imageUrl: 'https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=1200&q=80',
     gallery: [
       'https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=1200&q=80',
@@ -106,6 +111,11 @@ const INITIAL_TOURS = [
     price: 2450,
     rating: 5.0,
     reviewsCount: 98,
+    departures: [
+      { date: '2026-07-18', totalSeats: 6 },
+      { date: '2026-08-14', totalSeats: 8 },
+      { date: '2026-09-20', totalSeats: 10 }
+    ],
     imageUrl: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1200&q=80',
     gallery: [
       'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1200&q=80',
@@ -127,6 +137,11 @@ const INITIAL_TOURS = [
     price: 1780,
     rating: 4.9,
     reviewsCount: 116,
+    departures: [
+      { date: '2026-07-10', totalSeats: 12 },
+      { date: '2026-07-24', totalSeats: 8 },
+      { date: '2026-08-15', totalSeats: 10 }
+    ],
     imageUrl: 'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=1200&q=80',
     gallery: [
       'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=1200&q=80',
@@ -148,6 +163,11 @@ const INITIAL_TOURS = [
     price: 1540,
     rating: 4.8,
     reviewsCount: 74,
+    departures: [
+      { date: '2026-07-15', totalSeats: 6 },
+      { date: '2026-08-05', totalSeats: 6 },
+      { date: '2026-09-02', totalSeats: 8 }
+    ],
     imageUrl: 'https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=1200&q=80',
     gallery: [
       'https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=1200&q=80',
@@ -168,6 +188,11 @@ const INITIAL_TOURS = [
     price: 980,
     rating: 4.7,
     reviewsCount: 63,
+    departures: [
+      { date: '2026-07-17', totalSeats: 5 },
+      { date: '2026-08-21', totalSeats: 6 },
+      { date: '2026-09-18', totalSeats: 4 }
+    ],
     imageUrl: 'https://images.unsplash.com/photo-1513584684374-8bab748fbf90?auto=format&fit=crop&w=1200&q=80',
     gallery: [
       'https://images.unsplash.com/photo-1513584684374-8bab748fbf90?auto=format&fit=crop&w=1200&q=80',
@@ -188,6 +213,11 @@ const INITIAL_TOURS = [
     price: 3150,
     rating: 5.0,
     reviewsCount: 185,
+    departures: [
+      { date: '2026-07-20', totalSeats: 4 },
+      { date: '2026-08-10', totalSeats: 6 },
+      { date: '2026-09-05', totalSeats: 6 }
+    ],
     imageUrl: 'https://images.unsplash.com/photo-1514282401047-d79a71a590e8?auto=format&fit=crop&w=1200&q=80',
     gallery: [
       'https://images.unsplash.com/photo-1514282401047-d79a71a590e8?auto=format&fit=crop&w=1200&q=80',
@@ -208,6 +238,11 @@ const INITIAL_TOURS = [
     price: 2120,
     rating: 4.9,
     reviewsCount: 91,
+    departures: [
+      { date: '2026-08-25', totalSeats: 7 },
+      { date: '2026-09-14', totalSeats: 8 },
+      { date: '2026-10-04', totalSeats: 8 }
+    ],
     imageUrl: 'https://images.unsplash.com/photo-1476610182048-b716b8518aae?auto=format&fit=crop&w=1200&q=80',
     gallery: [
       'https://images.unsplash.com/photo-1476610182048-b716b8518aae?auto=format&fit=crop&w=1200&q=80',
@@ -228,6 +263,11 @@ const INITIAL_TOURS = [
     price: 1390,
     rating: 4.8,
     reviewsCount: 129,
+    departures: [
+      { date: '2026-07-11', totalSeats: 10 },
+      { date: '2026-08-01', totalSeats: 10 },
+      { date: '2026-08-22', totalSeats: 12 }
+    ],
     imageUrl: 'https://images.unsplash.com/photo-1548574505-5e239809ee19?auto=format&fit=crop&w=1200&q=80',
     gallery: [
       'https://images.unsplash.com/photo-1548574505-5e239809ee19?auto=format&fit=crop&w=1200&q=80',
@@ -237,6 +277,18 @@ const INITIAL_TOURS = [
     highlights: ['5 міст за 7 днів', 'Ресторани високої кухні', 'Оглядові екскурсії в портах']
   }
 ];
+
+function getTourDepartures(tour) {
+  if (Array.isArray(tour?.departures) && tour.departures.length > 0) {
+    return tour.departures;
+  }
+  const dayOffset = (tour?.id || 1) * 3;
+  return [
+    { date: `2026-07-${String(10 + (dayOffset % 15)).padStart(2, '0')}`, totalSeats: 8 },
+    { date: `2026-08-${String(5 + (dayOffset % 20)).padStart(2, '0')}`, totalSeats: 6 },
+    { date: `2026-09-${String(12 + (dayOffset % 14)).padStart(2, '0')}`, totalSeats: 10 }
+  ];
+}
 
 const DESTINATIONS = [
   {
@@ -497,6 +549,16 @@ export default function App() {
     }
   });
 
+  // User Ratings Map { [tourId]: stars }
+  const [userRatings, setUserRatings] = useState(() => {
+    try {
+      const raw = localStorage.getItem('voya_user_ratings');
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  });
+
   const [bookings, setBookings] = useState([]);
   const [allBookingsAdmin, setAllBookingsAdmin] = useState([]);
   const [adminTab, setAdminTab] = useState('tours'); // 'tours' | 'bookings'
@@ -524,8 +586,8 @@ export default function App() {
   const [selectedTour, setSelectedTour] = useState(null);
   const [activeGalleryIdx, setActiveGalleryIdx] = useState(0);
   const [bookingForm, setBookingForm] = useState({
-    startDate: '2026-07-15',
-    guests: 2,
+    startDate: '2026-07-12',
+    guests: 1,
     insurance: true,
     useMiles: false
   });
@@ -556,6 +618,7 @@ export default function App() {
             return {
               ...localMatch,
               ...item,
+              departures: localMatch?.departures || getTourDepartures(item),
               gallery: localMatch?.gallery || [item.imageUrl],
               highlights: localMatch?.highlights || ['Трансфер включено', 'Підтримка 24/7'],
               region: localMatch?.region || 'Європа',
@@ -808,6 +871,7 @@ export default function App() {
         const savedTour = await res.json();
         const enrichedTour = {
           ...savedTour,
+          departures: getTourDepartures(savedTour),
           gallery: [savedTour.imageUrl],
           highlights: ['Трансфер включено', 'Підтримка VOYA 24/7'],
           region: 'Європа',
@@ -857,11 +921,90 @@ export default function App() {
     });
   };
 
+  // --- TOUR RATING HANDLER ---
+  const handleRateTour = (tourId, stars) => {
+    const previousRating = userRatings[tourId];
+
+    setTours((prev) =>
+      prev.map((t) => {
+        if (t.id !== tourId) return t;
+        const count = t.reviewsCount || 1;
+        if (previousRating) {
+          const updatedRating = Number(
+            ((t.rating * count - previousRating + stars) / count).toFixed(1)
+          );
+          return { ...t, rating: updatedRating };
+        }
+        const newCount = count + 1;
+        const newRating = Number(((t.rating * count + stars) / newCount).toFixed(1));
+        return { ...t, rating: newRating, reviewsCount: newCount };
+      })
+    );
+
+    setSelectedTour((prev) => {
+      if (!prev || prev.id !== tourId) return prev;
+      const count = prev.reviewsCount || 1;
+      if (previousRating) {
+        const updatedRating = Number(
+          ((prev.rating * count - previousRating + stars) / count).toFixed(1)
+        );
+        return { ...prev, rating: updatedRating };
+      }
+      const newCount = count + 1;
+      const newRating = Number(((prev.rating * count + stars) / newCount).toFixed(1));
+      return { ...prev, rating: newRating, reviewsCount: newCount };
+    });
+
+    const nextRatings = { ...userRatings, [tourId]: stars };
+    setUserRatings(nextRatings);
+    try {
+      localStorage.setItem('voya_user_ratings', JSON.stringify(nextRatings));
+    } catch {}
+
+    showToast(`Дякуємо! Вашу оцінку ${stars} ★ враховано`);
+  };
+
   const openTourModal = (tour) => {
+    const departures = getTourDepartures(tour);
     setSelectedTour(tour);
     setActiveGalleryIdx(0);
-    setBookingForm({ startDate: '2026-07-15', guests: 2, insurance: true, useMiles: false });
+    setBookingForm({
+      startDate: departures[0].date,
+      guests: 1,
+      insurance: true,
+      useMiles: false
+    });
   };
+
+  // Підрахунок вільних місць на обрану дату вильоту
+  const selectedDepartureInfo = useMemo(() => {
+    if (!selectedTour) return { departures: [], availableSeats: 0, totalSeats: 0 };
+    const departures = getTourDepartures(selectedTour);
+    const currentDep =
+      departures.find((d) => d.date === bookingForm.startDate) || departures[0];
+
+    const uniqueBookings = Array.from(
+      new Map(
+        [...allBookingsAdmin, ...bookings].map((item) => [item.id, item])
+      ).values()
+    );
+
+    const occupied = uniqueBookings
+      .filter(
+        (b) =>
+          b.tourId === selectedTour.id &&
+          b.startDate === currentDep.date &&
+          b.status === 'Підтверджено'
+      )
+      .reduce((sum, b) => sum + (Number(b.guests) || 0), 0);
+
+    const availableSeats = Math.max(0, currentDep.totalSeats - occupied);
+    return {
+      departures,
+      availableSeats,
+      totalSeats: currentDep.totalSeats
+    };
+  }, [selectedTour, bookingForm.startDate, allBookingsAdmin, bookings]);
 
   const bookingPricing = useMemo(() => {
     if (!selectedTour) {
@@ -895,6 +1038,11 @@ export default function App() {
       return;
     }
 
+    if (selectedDepartureInfo.availableSeats < bookingForm.guests) {
+      showToast('На обрану дату недостатньо вільних місць');
+      return;
+    }
+
     const newBooking = {
       id: `VY-${Math.floor(1000 + Math.random() * 9000)}`,
       tourId: selectedTour.id,
@@ -906,6 +1054,8 @@ export default function App() {
       guests: bookingForm.guests,
       insurance: bookingForm.insurance,
       totalPrice: bookingPricing.total,
+      earnedMiles: bookingPricing.earnedMiles,
+      milesUsed: bookingPricing.milesUsed,
       status: 'Підтверджено',
       imageUrl: selectedTour.imageUrl
     };
@@ -948,16 +1098,59 @@ export default function App() {
   };
 
   const handleCancelBooking = async (id) => {
+    const targetBooking =
+      bookings.find((b) => b.id === id) ||
+      allBookingsAdmin.find((b) => b.id === id);
+
+    if (!targetBooking || targetBooking.status === 'Скасовано') return;
+
     try {
       await fetch(`${API_URL}/bookings/${id}`, { method: 'DELETE' });
     } catch {}
+
     setBookings((prev) =>
       prev.map((b) => (b.id === id ? { ...b, status: 'Скасовано' } : b))
     );
     setAllBookingsAdmin((prev) =>
       prev.map((b) => (b.id === id ? { ...b, status: 'Скасовано' } : b))
     );
-    showToast(`Бронювання ${id} скасовано`);
+
+    const earnedToDeduct =
+      typeof targetBooking.earnedMiles === 'number'
+        ? targetBooking.earnedMiles
+        : Math.round((Number(targetBooking.totalPrice) || 0) * 0.1);
+    const usedToRefund = Number(targetBooking.milesUsed) || 0;
+
+    if (
+      user &&
+      (!targetBooking.customerEmail ||
+        targetBooking.customerEmail.toLowerCase() === user.email.toLowerCase())
+    ) {
+      const nextMiles = Math.max(
+        0,
+        (user.bonusMiles || 0) - earnedToDeduct + usedToRefund
+      );
+      const nextTier = resolveLoyaltyTier(nextMiles).name;
+      const updatedUser = {
+        ...user,
+        bonusMiles: nextMiles,
+        tier: nextTier
+      };
+
+      setUser(updatedUser);
+
+      fetch(`${API_URL}/users/update`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updatedUser)
+      }).catch(() => {});
+
+      showToast(
+        `Бронювання ${id} скасовано. Списано ${earnedToDeduct} бонусних миль`
+      );
+    } else {
+      showToast(`Бронювання ${id} скасовано`);
+    }
   };
 
   const filteredTours = useMemo(() => {
@@ -1492,7 +1685,7 @@ export default function App() {
                 Подорожуйте більше — отримуйте привілеї
               </h1>
               <p className="text-slate-600 mt-2 leading-relaxed">
-                10 миль = $1 знижки. Милі нараховуються автоматично після кожного підтвердженого бронювання та не згорають протягом 24 місяців.
+                10 миль = $1 знижки. Милі нараховуються автоматично після кожного підтвердженого бронювання та списуються у разі його скасування.
               </p>
             </div>
 
@@ -2579,6 +2772,10 @@ export default function App() {
                   <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-slate-900/75 backdrop-blur-md text-white text-xs font-bold">
                     {selectedTour.category}
                   </span>
+                  <span className="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md text-white text-xs font-bold flex items-center gap-1">
+                    <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                    {selectedTour.rating} ({selectedTour.reviewsCount} відгуків)
+                  </span>
                 </div>
 
                 {selectedTour.gallery && selectedTour.gallery.length > 1 && (
@@ -2620,6 +2817,37 @@ export default function App() {
                     </div>
                   ))}
                 </div>
+
+                {/* User Rating Box */}
+                <div className="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-slate-500">
+                    {userRatings[selectedTour.id]
+                      ? `Ваша оцінка: ${userRatings[selectedTour.id]} ★`
+                      : 'Оцініть цей маршрут:'}
+                  </span>
+                  <div className="flex items-center gap-1">
+                    {[1, 2, 3, 4, 5].map((star) => {
+                      const activeStar = (userRatings[selectedTour.id] || 0) >= star;
+                      return (
+                        <button
+                          key={star}
+                          type="button"
+                          onClick={() => handleRateTour(selectedTour.id, star)}
+                          className="p-1.5 rounded-lg bg-slate-50 hover:bg-amber-50 transition"
+                          title={`Оцінити на ${star}`}
+                        >
+                          <Star
+                            className={`w-4 h-4 ${
+                              activeStar
+                                ? 'fill-amber-400 text-amber-400'
+                                : 'text-slate-300 hover:text-amber-400'
+                            }`}
+                          />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
 
               <div className="lg:col-span-5 bg-slate-50 p-6 sm:p-8 border-t lg:border-t-0 lg:border-l border-slate-200 flex flex-col justify-between">
@@ -2639,18 +2867,41 @@ export default function App() {
 
                   <form onSubmit={handleConfirmBooking} className="space-y-4">
                     <div>
-                      <label className="block text-xs font-bold uppercase text-slate-500 mb-1.5">
-                        Дата вильоту
-                      </label>
-                      <input
-                        type="date"
-                        required
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label className="block text-xs font-bold uppercase text-slate-500">
+                          Доступна дата вильоту
+                        </label>
+                        <span
+                          className={`text-[11px] font-bold ${
+                            selectedDepartureInfo.availableSeats > 2
+                              ? 'text-teal-600'
+                              : selectedDepartureInfo.availableSeats > 0
+                              ? 'text-amber-600'
+                              : 'text-rose-600'
+                          }`}
+                        >
+                          {selectedDepartureInfo.availableSeats > 0
+                            ? `Залишилось місць: ${selectedDepartureInfo.availableSeats} з ${selectedDepartureInfo.totalSeats}`
+                            : 'Місць немає (Sold Out)'}
+                        </span>
+                      </div>
+                      <select
                         value={bookingForm.startDate}
                         onChange={(e) =>
-                          setBookingForm({ ...bookingForm, startDate: e.target.value })
+                          setBookingForm({
+                            ...bookingForm,
+                            startDate: e.target.value,
+                            guests: 1
+                          })
                         }
                         className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-semibold"
-                      />
+                      >
+                        {selectedDepartureInfo.departures.map((dep) => (
+                          <option key={dep.date} value={dep.date}>
+                            {dep.date} (група до {dep.totalSeats} осіб)
+                          </option>
+                        ))}
+                      </select>
                     </div>
 
                     <div>
@@ -2658,17 +2909,25 @@ export default function App() {
                         Кількість мандрівників
                       </label>
                       <select
+                        disabled={selectedDepartureInfo.availableSeats === 0}
                         value={bookingForm.guests}
                         onChange={(e) =>
                           setBookingForm({ ...bookingForm, guests: Number(e.target.value) })
                         }
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-semibold"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-semibold disabled:opacity-50"
                       >
-                        {[1, 2, 3, 4, 5, 6].map((n) => (
-                          <option key={n} value={n}>
-                            {n} {n === 1 ? 'дорослий' : 'дорослих'}
-                          </option>
-                        ))}
+                        {selectedDepartureInfo.availableSeats === 0 ? (
+                          <option value={0}>Немає вільних місць</option>
+                        ) : (
+                          Array.from(
+                            { length: selectedDepartureInfo.availableSeats },
+                            (_, i) => i + 1
+                          ).map((n) => (
+                            <option key={n} value={n}>
+                              {n} {n === 1 ? 'дорослий' : 'дорослих'}
+                            </option>
+                          ))
+                        )}
                       </select>
                     </div>
 
@@ -2745,9 +3004,14 @@ export default function App() {
 
                     <button
                       type="submit"
-                      className="w-full py-3.5 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-2xl shadow-lg shadow-teal-600/25 transition mt-2"
+                      disabled={selectedDepartureInfo.availableSeats === 0}
+                      className="w-full py-3.5 bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white font-bold rounded-2xl shadow-lg shadow-teal-600/25 transition mt-2"
                     >
-                      {user ? 'Забронювати подорож' : 'Увійти та забронювати'}
+                      {selectedDepartureInfo.availableSeats === 0
+                        ? 'Місць на цю дату немає'
+                        : user
+                        ? 'Забронювати подорож'
+                        : 'Увійти та забронювати'}
                     </button>
                   </form>
                 </div>
