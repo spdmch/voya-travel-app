@@ -1057,6 +1057,8 @@ export default function App() {
 
   // Interactive Map Active Pin
   const [selectedMapTourId, setSelectedMapTourId] = useState(1);
+  const [mapRegionFocus, setMapRegionFocus] = useState("all");
+  const [mapZoom, setMapZoom] = useState(1);
 
   // Notifications Center
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -3039,59 +3041,167 @@ export default function App() {
             </div>
 
             {/* Interactive World Map Card */}
-            <div className="bg-slate-900 rounded-3xl p-6 sm:p-8 text-white mb-12 shadow-xl border border-slate-800 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-              <div className="lg:col-span-8 relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 h-72 sm:h-96">
-                <svg
-                  viewBox="0 0 1000 500"
-                  className="w-full h-full object-cover opacity-35 text-teal-400"
-                  fill="currentColor"
-                >
-                  <path d="M120,110 Q180,80 250,110 T320,170 L280,230 L210,220 L150,180 Z" />
-                  <path d="M260,260 Q310,270 330,330 T290,440 L250,420 L240,320 Z" />
-                  <path d="M440,90 Q520,70 580,100 T610,170 L530,190 L450,170 Z" />
-                  <path d="M460,200 Q540,190 580,250 T550,380 L490,370 L450,270 Z" />
-                  <path d="M600,100 Q740,80 860,130 T890,240 L760,260 L630,210 Z" />
-                  <path d="M770,320 Q850,310 890,360 T840,420 L770,400 Z" />
-                </svg>
-
-                <div className="absolute top-3 left-4 flex items-center gap-2 text-xs font-bold text-teal-300">
-                  <Globe className="w-4 h-4" />
-                  <span>Доступні маршрути VOYA ({tours.length})</span>
-                </div>
-
-                {tours.map((t) => {
-                  const coords = t.mapCoords || { x: 50, y: 40 };
-                  const isSelected = selectedMapTour?.id === t.id;
-                  return (
+            <div className="bg-slate-900 rounded-3xl p-5 sm:p-8 text-white mb-12 shadow-xl border border-slate-800 space-y-5">
+              {/* Панель вибору регіону (Зум-фокус) */}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  {[
+                    { id: "all", label: "Весь світ", zoom: 1, origin: "50% 50%" },
+                    { id: "europe", label: "Європа", zoom: 2.15, origin: "48% 26%" },
+                    { id: "asia", label: "Азія та Океанія", zoom: 1.85, origin: "78% 44%" },
+                    { id: "americas", label: "Америка", zoom: 1.8, origin: "23% 45%" },
+                    { id: "mea", label: "Близький Схід та Африка", zoom: 1.95, origin: "56% 52%" }
+                  ].map((reg) => (
                     <button
-                      key={t.id}
+                      key={reg.id}
                       type="button"
-                      onClick={() => setSelectedMapTourId(t.id)}
-                      style={{ left: `${coords.x}%`, top: `${coords.y}%` }}
-                      className={`-translate-x-1/2 -translate-y-1/2 absolute group flex items-center gap-1.5 transition ${
-                        isSelected ? 'z-20 scale-110' : 'z-10 hover:scale-110'
+                      onClick={() => {
+                        setMapRegionFocus(reg.id);
+                        setMapZoom(reg.zoom);
+                      }}
+                      className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${
+                        mapRegionFocus === reg.id
+                          ? "bg-teal-500 text-slate-950 shadow-md shadow-teal-500/25"
+                          : "bg-slate-800/90 text-slate-300 hover:bg-slate-700 hover:text-white border border-slate-700"
                       }`}
                     >
-                      <span
-                        className={`w-4 h-4 rounded-full border-2 border-white shadow-lg flex items-center justify-center ${
-                          isSelected ? 'bg-amber-400 ring-4 ring-amber-400/40' : 'bg-teal-500'
-                        }`}
-                      />
-                      <span
-                        className={`px-2 py-0.5 rounded-lg text-[11px] font-bold whitespace-nowrap shadow-md ${
-                          isSelected
-                            ? 'bg-white text-slate-900'
-                            : 'bg-slate-900/85 text-white border border-slate-700'
-                        }`}
-                      >
-                        {t.country}
-                      </span>
+                      {reg.label}
                     </button>
-                  );
-                })}
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-1.5 bg-slate-800/90 border border-slate-700 rounded-xl p-1">
+                  <button
+                    type="button"
+                    onClick={() => setMapZoom((z) => Math.max(1, +(z - 0.35).toFixed(2)))}
+                    className="w-7 h-7 rounded-lg flex items-center justify-center text-sm font-black text-slate-200 hover:bg-slate-700 transition"
+                    title="Зменшити масштаб"
+                  >
+                    −
+                  </button>
+                  <span className="px-2 text-[11px] font-bold text-teal-300 min-w-[44px] text-center">
+                    {Math.round(mapZoom * 100)}%
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setMapZoom((z) => Math.min(2.6, +(z + 0.35).toFixed(2)))}
+                    className="w-7 h-7 rounded-lg flex items-center justify-center text-sm font-black text-slate-200 hover:bg-slate-700 transition"
+                    title="Збільшити масштаб"
+                  >
+                    +
+                  </button>
+                  {mapZoom > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMapRegionFocus("all");
+                        setMapZoom(1);
+                      }}
+                      className="px-2 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white hover:bg-slate-700 transition"
+                    >
+                      Скинути
+                    </button>
+                  )}
+                </div>
               </div>
 
-              {selectedMapTour && (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                <div className="lg:col-span-8 relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 h-[380px] sm:h-[450px] select-none">
+                  {/* Декоративна координатна сітка */}
+                  <div
+                    className="absolute inset-0 opacity-15 pointer-events-none"
+                    style={{
+                      backgroundImage:
+                        "linear-gradient(to right, #2dd4bf 1px, transparent 1px), linear-gradient(to bottom, #2dd4bf 1px, transparent 1px)",
+                      backgroundSize: "48px 48px"
+                    }}
+                  />
+
+                  <div className="absolute top-3.5 left-4 z-30 flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 backdrop-blur-sm text-xs font-bold text-teal-300">
+                    <Globe className="w-4 h-4" />
+                    <span>Маршрути VOYA ({tours.length}) · Наведіть або натисніть на точку</span>
+                  </div>
+
+                  {/* Масштабований контейнер мапи */}
+                  <div
+                    className="w-full h-full relative transition-transform duration-500 ease-out"
+                    style={{
+                      transform: `scale(${mapZoom})`,
+                      transformOrigin:
+                        mapRegionFocus === "europe"
+                          ? "48% 26%"
+                          : mapRegionFocus === "asia"
+                          ? "78% 44%"
+                          : mapRegionFocus === "americas"
+                          ? "23% 45%"
+                          : mapRegionFocus === "mea"
+                          ? "56% 52%"
+                          : "50% 50%"
+                    }}
+                  >
+                    <svg
+                      viewBox="0 0 1000 500"
+                      className="w-full h-full object-cover opacity-40 text-teal-400"
+                      fill="currentColor"
+                    >
+                      {/* Північна Америка */}
+                      <path d="M95,95 Q175,65 265,98 T335,168 L288,232 L212,224 L145,178 Z" />
+                      {/* Південна Америка */}
+                      <path d="M262,258 Q318,268 338,332 T292,445 L248,422 L238,318 Z" />
+                      {/* Гренландія / Ісландія */}
+                      <path d="M355,62 Q395,52 415,72 L392,94 L355,86 Z" />
+                      {/* Європа */}
+                      <path d="M438,88 Q522,66 588,98 T612,172 L532,192 L448,172 Z" />
+                      {/* Африка */}
+                      <path d="M458,202 Q542,192 585,252 T552,385 L488,372 L448,272 Z" />
+                      {/* Азія */}
+                      <path d="M598,96 Q748,74 872,128 T902,245 L762,265 L628,212 Z" />
+                      {/* Австралія та Океанія */}
+                      <path d="M772,322 Q855,310 896,362 T842,425 L768,402 Z" />
+                    </svg>
+
+                    {tours.map((t) => {
+                      const coords = t.mapCoords || { x: 50, y: 40 };
+                      const isSelected = selectedMapTour?.id === t.id;
+                      const inverseScale = 1 / Math.pow(mapZoom, 0.72);
+                      return (
+                        <button
+                          key={t.id}
+                          type="button"
+                          onClick={() => setSelectedMapTourId(t.id)}
+                          style={{
+                            left: `${coords.x}%`,
+                            top: `${coords.y}%`,
+                            transform: `translate(-50%, -50%) scale(${inverseScale})`
+                          }}
+                          className={`absolute group flex items-center gap-1.5 transition-all duration-200 ${
+                            isSelected ? "z-30" : "z-10 hover:z-40"
+                          }`}
+                        >
+                          <span
+                            className={`relative flex items-center justify-center rounded-full border-2 border-white shadow-lg transition-transform ${
+                              isSelected
+                                ? "w-5 h-5 bg-amber-400 ring-4 ring-amber-400/40 scale-110"
+                                : "w-3.5 h-3.5 bg-teal-400 group-hover:w-4.5 group-hover:h-4.5 group-hover:bg-amber-300"
+                            }`}
+                          />
+                          {/* Підпис показується тільки для активного туру або при наведенні курсора */}
+                          <span
+                            className={`px-2.5 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap shadow-xl transition-all duration-150 pointer-events-none ${
+                              isSelected
+                                ? "opacity-100 translate-y-0 bg-white text-slate-900 ring-2 ring-amber-400"
+                                : "opacity-0 group-hover:opacity-100 -translate-y-0.5 group-hover:translate-y-0 bg-slate-900/95 text-white border border-teal-400/60"
+                            }`}
+                          >
+                            {t.country} · {formatMoney(t.price)}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {selectedMapTour && (
                 <div className="lg:col-span-4 bg-white/5 border border-white/10 rounded-2xl p-5 flex flex-col justify-between">
                   <div>
                     <img
@@ -3124,6 +3234,33 @@ export default function App() {
                   </div>
                 </div>
               )}
+              </div>
+
+              {/* Швидкий вибір країни одним кліком під мапою */}
+              <div className="pt-3 border-t border-slate-800/90">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2.5">
+                  Швидкий перехід по країнах:
+                </div>
+                <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto pr-1">
+                  {tours.map((t) => {
+                    const active = selectedMapTour?.id === t.id;
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => setSelectedMapTourId(t.id)}
+                        className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
+                          active
+                            ? "bg-amber-400 text-slate-950 font-bold"
+                            : "bg-slate-800/80 text-slate-300 hover:bg-slate-700 hover:text-white"
+                        }`}
+                      >
+                        {t.country}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
