@@ -5,10 +5,31 @@ import {
   X, ArrowRight, Award, Ticket, SlidersHorizontal, Phone, Mail,
   Clock, Utensils, ChevronRight, LogOut, UserCheck,
   LogIn, UserPlus, AlertCircle, Plus, Pencil, Trash2, Shield,
-  Image as ImageIcon, Upload, Ban, Crown, Gift, FileDown
+  Image as ImageIcon, Upload, Ban, Crown, Gift, FileDown,
+  Bell, Scale, Tag, Copy, Share2, MessageSquare, BarChart3, Globe,
+  QrCode, StickyNote, AlertTriangle, TrendingUp
 } from 'lucide-react';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api';
+
+const CURRENCIES = {
+  USD: { code: 'USD', symbol: '$', rate: 1, label: 'USD ($)' },
+  EUR: { code: 'EUR', symbol: '€', rate: 0.92, label: 'EUR (€)' },
+  UAH: { code: 'UAH', symbol: '₴', rate: 41.5, label: 'UAH (₴)' }
+};
+
+const PROMO_CODES = {
+  VOYA10: { type: 'percent', value: 10, description: 'Знижка 10% на вартість туру' },
+  SUMMER2026: { type: 'percent', value: 15, description: 'Сезонна знижка 15%' },
+  WELCOME50: { type: 'fixed', value: 50, description: 'Бонус -$50 для нових мандрівників' }
+};
+
+const BOOKING_STATUS_STYLES = {
+  'Підтверджено': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  'Очікує оплати': 'bg-amber-50 text-amber-700 border-amber-200',
+  'Завершено': 'bg-indigo-50 text-indigo-700 border-indigo-200',
+  'Скасовано': 'bg-rose-50 text-rose-700 border-rose-200'
+};
 
 const LOYALTY_TIERS = [
   {
@@ -85,6 +106,7 @@ const INITIAL_TOURS = [
     price: 1290,
     rating: 4.9,
     reviewsCount: 142,
+    mapCoords: { x: 52, y: 40 },
     departures: [
       { date: '2026-07-12', totalSeats: 8 },
       { date: '2026-07-26', totalSeats: 6 },
@@ -97,7 +119,13 @@ const INITIAL_TOURS = [
       'https://images.unsplash.com/photo-1534445867742-43195f401b6c?auto=format&fit=crop&w=1200&q=80'
     ],
     description: 'Панорамні тераси над Тірренським морем, приватний пляжний клуб у Позітано, прогулянка на яхті до острова Капрі та вечірні дегустації.',
-    highlights: ['Приватний трансфер з Неаполя', 'Яхтова прогулянка на Капрі', 'Готель 5* з інфініті-басейном']
+    highlights: ['Приватний трансфер з Неаполя', 'Яхтова прогулянка на Капрі', 'Готель 5* з інфініті-басейном'],
+    itinerary: [
+      { day: 'День 1', title: 'Приліт у Неаполь та трансфер у Позітано', desc: 'Зустріч з водієм, заселення у віллу з видом на море, вітальна вечеря.' },
+      { day: 'День 2–3', title: 'Пляжний релакс та Сорренто', desc: 'Відпочинок у приватному пляжному клубі, дегустація справжнього лімончелло.' },
+      { day: 'День 4', title: 'Приватна яхта до острова Капрі', desc: 'Морська прогулянка до Блакитного гроту та скель Фаральоні.' },
+      { day: 'День 5–7', title: 'Равелло, Амальфі та виліт додому', desc: 'Прогулянка садами Вілли Руфоло, вільний час для шопінгу та трансфер в аеропорт.' }
+    ]
   },
   {
     id: 2,
@@ -111,6 +139,7 @@ const INITIAL_TOURS = [
     price: 2450,
     rating: 5.0,
     reviewsCount: 98,
+    mapCoords: { x: 85, y: 42 },
     departures: [
       { date: '2026-07-18', totalSeats: 6 },
       { date: '2026-08-14', totalSeats: 8 },
@@ -123,7 +152,13 @@ const INITIAL_TOURS = [
       'https://images.unsplash.com/photo-1528360983277-13d401cdc186?auto=format&fit=crop&w=1200&q=80'
     ],
     description: 'Бамбуковий ліс Арашіяма, автентична чайна церемонія з майстрами, швидкісний потяг Сінкансен, нічний Сібуя та краєвид на гору Фудзі.',
-    highlights: ['Проїзний JR Pass включено', 'Екскурсія з україномовним гідом', 'Ніч у традиційному рйокані']
+    highlights: ['Проїзний JR Pass включено', 'Екскурсія з україномовним гідом', 'Ніч у традиційному рйокані'],
+    itinerary: [
+      { day: 'День 1–3', title: 'Неоновий Токіо та район Асакуса', desc: 'Храм Сенсо-дзі, оглядовий майданчик Shibuya Sky та гастротур рибним ринком Цукідзі.' },
+      { day: 'День 4–5', title: 'Гора Фудзі та гарячі джерела Хаконе', desc: 'Круїз озером Аші, ночівля у традиційному готелі рйокан з онсеном.' },
+      { day: 'День 6–8', title: 'Стародавній Кіото та Нара', desc: 'Бамбуковий ліс Арашіяма, Золотий павільйон, чайна церемонія та парк оленів.' },
+      { day: 'День 9–10', title: 'Осака та зворотний виліт', desc: 'Вечірній квартал Дотонборі, фінальний шопінг та трансфер до аеропорту Кансай.' }
+    ]
   },
   {
     id: 3,
@@ -137,6 +172,7 @@ const INITIAL_TOURS = [
     price: 1780,
     rating: 4.9,
     reviewsCount: 116,
+    mapCoords: { x: 50, y: 24 },
     departures: [
       { date: '2026-07-10', totalSeats: 12 },
       { date: '2026-07-24', totalSeats: 8 },
@@ -149,7 +185,13 @@ const INITIAL_TOURS = [
       'https://images.unsplash.com/photo-1520769669658-f07657f5a307?auto=format&fit=crop&w=1200&q=80'
     ],
     description: 'Морська експедиція крізь Гейрангер-фіорд, водоспади «Сім сестер», захід у Берген та Олесунн із каютами з власним панорамним балконом.',
-    highlights: ['Каюта з балконом на океан', 'Портові збори у вартості', 'Вечірні шоу та SPA на борту']
+    highlights: ['Каюта з балконом на океан', 'Портові збори у вартості', 'Вечірні шоу та SPA на борту'],
+    itinerary: [
+      { day: 'День 1–2', title: 'Посадка на лайнер та вихід у море', desc: 'Розміщення у каютах з балконом, знайомство з ресторанами та SPA-зоною.' },
+      { day: 'День 3–4', title: 'Гейрангер-фіорд та водоспад Сім сестер', desc: 'Прохід наймальовничішим фіордом Норвегії під охороною ЮНЕСКО.' },
+      { day: 'День 5–6', title: 'Олесунн та Берген', desc: 'Підйом на оглядову гору Аксла та прогулянка набережною Брюгген.' },
+      { day: 'День 7–8', title: 'Ставангер та повернення в порт', desc: 'Екскурсія до скелі Прекестулен та висадка з лайнера.' }
+    ]
   },
   {
     id: 4,
@@ -163,6 +205,7 @@ const INITIAL_TOURS = [
     price: 1540,
     rating: 4.8,
     reviewsCount: 74,
+    mapCoords: { x: 50, y: 34 },
     departures: [
       { date: '2026-07-15', totalSeats: 6 },
       { date: '2026-08-05', totalSeats: 6 },
@@ -188,6 +231,7 @@ const INITIAL_TOURS = [
     price: 980,
     rating: 4.7,
     reviewsCount: 63,
+    mapCoords: { x: 49, y: 37 },
     departures: [
       { date: '2026-07-17', totalSeats: 5 },
       { date: '2026-08-21', totalSeats: 6 },
@@ -213,6 +257,7 @@ const INITIAL_TOURS = [
     price: 3150,
     rating: 5.0,
     reviewsCount: 185,
+    mapCoords: { x: 68, y: 63 },
     departures: [
       { date: '2026-07-20', totalSeats: 4 },
       { date: '2026-08-10', totalSeats: 6 },
@@ -238,6 +283,7 @@ const INITIAL_TOURS = [
     price: 2120,
     rating: 4.9,
     reviewsCount: 91,
+    mapCoords: { x: 41, y: 21 },
     departures: [
       { date: '2026-08-25', totalSeats: 7 },
       { date: '2026-09-14', totalSeats: 8 },
@@ -263,6 +309,7 @@ const INITIAL_TOURS = [
     price: 1390,
     rating: 4.8,
     reviewsCount: 129,
+    mapCoords: { x: 47, y: 39 },
     departures: [
       { date: '2026-07-11', totalSeats: 10 },
       { date: '2026-08-01', totalSeats: 10 },
@@ -277,6 +324,43 @@ const INITIAL_TOURS = [
     highlights: ['5 міст за 7 днів', 'Ресторани високої кухні', 'Оглядові екскурсії в портах']
   }
 ];
+
+const INITIAL_TEXT_REVIEWS = {
+  1: [
+    { id: 'r1', author: 'Марина Л.', rating: 5, date: '18.06.2026', text: 'Неймовірні краєвиди з тераси вілли в Позітано! Яхтова прогулянка на Капрі — найкращий день відпустки.' },
+    { id: 'r2', author: 'Олександр К.', rating: 5, date: '02.07.2026', text: 'Організація на найвищому рівні, трансфер чекав рівно за розкладом.' }
+  ],
+  2: [
+    { id: 'r3', author: 'Ірина В.', rating: 5, date: '10.06.2026', text: 'Японія перевершила всі очікування. Сінкансен і ніч у рйокані біля Фудзі — абсолютний захват!' }
+  ],
+  6: [
+    { id: 'r4', author: 'Дмитро та Софія', rating: 5, date: '25.06.2026', text: 'Справжній рай на землі. Риф просто біля сходинок водної вілли, бачили черепах щодня.' }
+  ]
+};
+
+function getTourItinerary(tour) {
+  if (Array.isArray(tour?.itinerary) && tour.itinerary.length > 0) {
+    return tour.itinerary;
+  }
+  const midDay = Math.max(2, Math.floor((tour?.durationDays || 7) / 2));
+  return [
+    {
+      day: 'День 1',
+      title: `Прибуття в ${tour?.country || 'пункт призначення'} та трансфер`,
+      desc: 'Зустріч в аеропорту з представником VOYA, приватний трансфер у готель та відпочинок.'
+    },
+    {
+      day: `День 2–${midDay}`,
+      title: 'Основна екскурсійна та релакс-програма',
+      desc: tour?.description || 'Насичена програма подорожі згідно з обраним форматом відпочинку.'
+    },
+    {
+      day: `День ${midDay + 1}–${tour?.durationDays || 7}`,
+      title: 'Вільний час, гастрономія та зворотний виліт',
+      desc: 'Вільний час для самостійних прогулянок, сувенірів та комфортний трансфер в аеропорт.'
+    }
+  ];
+}
 
 function getTourDepartures(tour) {
   if (Array.isArray(tour?.departures) && tour.departures.length > 0) {
@@ -326,7 +410,7 @@ const CATEGORIES = [
   { name: 'Шопінг', icon: ShoppingBag }
 ];
 
-// --- VALIDATION HELPERS ---
+// --- VALIDATION & QR HELPERS ---
 const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
 function validateEmail(email) {
@@ -392,8 +476,73 @@ function loadSavedIdsForUser(userObj) {
   }
 }
 
-// --- VOUCHER GENERATOR ---
+function getReferralCodeForUser(userObj) {
+  if (!userObj?.email) return 'VOYA-FRIEND';
+  const prefix = userObj.email.split('@')[0].replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 6);
+  return `VOYA-${prefix || 'VIP'}26`;
+}
+
+// Генератор детермінованого SVG QR-коду на основі рядка
+function QrCodeSvg({ value, size = 120, className = '' }) {
+  const grid = 21;
+  const cells = useMemo(() => {
+    let hash = 2166136261;
+    const str = String(value || 'VOYA');
+    for (let i = 0; i < str.length; i++) {
+      hash ^= str.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+
+    const isFinder = (r, c) => {
+      const inTopLeft = r < 7 && c < 7;
+      const inTopRight = r < 7 && c >= grid - 7;
+      const inBottomLeft = r >= grid - 7 && c < 7;
+      if (!inTopLeft && !inTopRight && !inBottomLeft) return null;
+      const lr = inBottomLeft ? r - (grid - 7) : r;
+      const lc = inTopRight ? c - (grid - 7) : c;
+      if (lr === 0 || lr === 6 || lc === 0 || lc === 6) return true;
+      if (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4) return true;
+      return false;
+    };
+
+    const list = [];
+    for (let r = 0; r < grid; r++) {
+      for (let c = 0; c < grid; c++) {
+        const finder = isFinder(r, c);
+        if (finder !== null) {
+          if (finder) list.push({ r, c });
+        } else {
+          const seed = Math.abs(Math.imul(hash ^ (r * 31 + c * 17), 2654435761));
+          if (seed % 3 === 0 || (r + c + (hash & 7)) % 5 === 0) {
+            list.push({ r, c });
+          }
+        }
+      }
+    }
+    return list;
+  }, [value]);
+
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox={`0 0 ${grid} ${grid}`}
+      className={`bg-white p-1.5 rounded-xl border border-slate-200 ${className}`}
+      shapeRendering="crispEdges"
+    >
+      <rect width={grid} height={grid} fill="#ffffff" />
+      {cells.map((cell, idx) => (
+        <rect key={idx} x={cell.c} y={cell.r} width={1} height={1} fill="#0f172a" />
+      ))}
+    </svg>
+  );
+}
+
+// --- VOUCHER GENERATOR WITH QR & PRINT PDF ---
 function downloadElectronicVoucher(booking, userObj) {
+  const qrPayload = encodeURIComponent(`VOYA-VOUCHER|${booking.id}|${booking.startDate}|${booking.customerEmail || ''}`);
+  const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${qrPayload}`;
+
   const voucherHtml = `<!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -401,20 +550,25 @@ function downloadElectronicVoucher(booking, userObj) {
   <title>Ваучер VOYA — ${booking.id}</title>
   <style>
     body { font-family: 'Segoe UI', Arial, sans-serif; background: #f1f5f9; padding: 32px; color: #0f172a; }
-    .card { max-width: 720px; margin: 0 auto; background: #ffffff; border-radius: 20px; overflow: hidden; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08); border: 1px solid #e2e8f0; }
+    .card { max-width: 740px; margin: 0 auto; background: #ffffff; border-radius: 20px; overflow: hidden; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08); border: 1px solid #e2e8f0; }
     .header { background: linear-gradient(135deg, #0d9488, #0f172a); color: #fff; padding: 28px 32px; display: flex; justify-content: space-between; align-items: center; }
     .brand { font-size: 26px; font-weight: 900; letter-spacing: 1px; }
     .sub { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #99f6e4; }
     .code { background: rgba(255,255,255,0.15); padding: 8px 14px; border-radius: 10px; font-family: monospace; font-size: 15px; font-weight: bold; }
     .body { padding: 32px; }
+    .top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; margin-bottom: 24px; }
     .title { font-size: 22px; font-weight: 800; margin: 0 0 6px; }
-    .country { color: #0d9488; font-weight: 700; font-size: 14px; margin-bottom: 24px; }
+    .country { color: #0d9488; font-weight: 700; font-size: 14px; }
+    .qr-box { text-align: center; background: #f8fafc; padding: 10px; border-radius: 14px; border: 1px solid #e2e8f0; }
+    .qr-label { font-size: 10px; font-weight: 700; color: #64748b; margin-top: 4px; font-family: monospace; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
     .box { background: #f8fafc; padding: 14px 18px; border-radius: 12px; border: 1px solid #e2e8f0; }
     .label { font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: 700; margin-bottom: 4px; }
     .val { font-size: 15px; font-weight: 700; color: #0f172a; }
     .total { background: #f0fdfa; border: 1px solid #99f6e4; padding: 18px 22px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; }
-    .footer { background: #f8fafc; padding: 18px 32px; font-size: 12px; color: #64748b; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; }
+    .footer { background: #f8fafc; padding: 18px 32px; font-size: 12px; color: #64748b; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
+    .print-btn { background: #0d9488; color: #fff; border: none; padding: 10px 18px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+    @media print { .print-btn { display: none; } body { background: #fff; padding: 0; } }
   </style>
 </head>
 <body>
@@ -427,8 +581,16 @@ function downloadElectronicVoucher(booking, userObj) {
       <div class="code">${booking.id}</div>
     </div>
     <div class="body">
-      <div class="title">${booking.tourTitle}</div>
-      <div class="country">Напрямок: ${booking.country}</div>
+      <div class="top-row">
+        <div>
+          <div class="title">${booking.tourTitle}</div>
+          <div class="country">Напрямок: ${booking.country}</div>
+        </div>
+        <div class="qr-box">
+          <img src="${qrImgUrl}" width="110" height="110" alt="QR ${booking.id}" />
+          <div class="qr-label">${booking.id}</div>
+        </div>
+      </div>
       <div class="grid">
         <div class="box">
           <div class="label">Турист / Платник</div>
@@ -451,14 +613,14 @@ function downloadElectronicVoucher(booking, userObj) {
       <div class="total">
         <div>
           <div class="label" style="color:#0f766e;">Статус: ${booking.status}</div>
-          <div style="font-size:13px;color:#334155;">Офіційне підтвердження бронювання VOYA Travel</div>
+          <div style="font-size:13px;color:#334155;">Офіційне QR-підтвердження бронювання VOYA Travel</div>
         </div>
         <div style="font-size:24px;font-weight:900;color:#0d9488;">$${Number(booking.totalPrice).toLocaleString()}</div>
       </div>
     </div>
     <div class="footer">
-      <span>Підтримка 24/7: +380 (800) 300-88-90</span>
-      <span>concierge@voya.travel</span>
+      <span>Підтримка 24/7: +380 (800) 300-88-90 • concierge@voya.travel</span>
+      <button class="print-btn" onclick="window.print()">Роздрукувати / PDF</button>
     </div>
   </div>
 </body>
@@ -510,12 +672,92 @@ export default function App() {
   const [tours, setTours] = useState(INITIAL_TOURS);
   const [backendConnected, setBackendConnected] = useState(false);
 
+  // Currency Switcher
+  const [currency, setCurrency] = useState(() => {
+    try {
+      return localStorage.getItem('voya_currency') || 'USD';
+    } catch {
+      return 'USD';
+    }
+  });
+
+  const formatMoney = (usdAmount) => {
+    const cur = CURRENCIES[currency] || CURRENCIES.USD;
+    const converted = Math.round((Number(usdAmount) || 0) * cur.rate);
+    return `${cur.symbol}${converted.toLocaleString()}`;
+  };
+
   // Filters
   const [selectedCategory, setSelectedCategory] = useState('Всі');
   const [selectedRegion, setSelectedRegion] = useState('Всі');
   const [searchQuery, setSearchQuery] = useState('');
   const [maxPrice, setMaxPrice] = useState(5000);
   const [sortBy, setSortBy] = useState('popular');
+
+  // Compare Tours (up to 3)
+  const [compareIds, setCompareIds] = useState([]);
+  const [compareModalOpen, setCompareModalOpen] = useState(false);
+
+  // Price & Seat Alerts (Watched Tours by User)
+  const [watchedTourIds, setWatchedTourIds] = useState(() => {
+    try {
+      const raw = localStorage.getItem('voya_watched_tours');
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  // Interactive Map Active Pin
+  const [selectedMapTourId, setSelectedMapTourId] = useState(1);
+
+  // Notifications Center
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [notifications, setNotifications] = useState(() => {
+    try {
+      const raw = localStorage.getItem('voya_notifications');
+      return raw
+        ? JSON.parse(raw)
+        : [
+            {
+              id: 'welcome-1',
+              title: 'Ласкаво просимо до VOYA!',
+              text: 'Використовуйте промокод VOYA10 для знижки 10% на першу подорож.',
+              time: 'Щойно',
+              read: false
+            }
+          ];
+    } catch {
+      return [];
+    }
+  });
+
+  const addNotification = (title, text) => {
+    const item = {
+      id: `notif-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      title,
+      text,
+      time: new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' }),
+      read: false
+    };
+    setNotifications((prev) => {
+      const next = [item, ...prev].slice(0, 20);
+      try {
+        localStorage.setItem('voya_notifications', JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
+  const markAllNotificationsRead = () => {
+    setNotifications((prev) => {
+      const next = prev.map((n) => ({ ...n, read: true }));
+      try {
+        localStorage.setItem('voya_notifications', JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
 
   // Auth & Current User State
   const [user, setUser] = useState(() => {
@@ -533,7 +775,8 @@ export default function App() {
     email: '',
     password: '',
     phone: '+380 ',
-    avatarUrl: ''
+    avatarUrl: '',
+    referralCode: ''
   });
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
@@ -549,7 +792,7 @@ export default function App() {
     }
   });
 
-  // User Ratings Map { [tourId]: stars }
+  // User Ratings & Text Reviews
   const [userRatings, setUserRatings] = useState(() => {
     try {
       const raw = localStorage.getItem('voya_user_ratings');
@@ -559,12 +802,41 @@ export default function App() {
     }
   });
 
+  const [tourReviews, setTourReviews] = useState(() => {
+    try {
+      const raw = localStorage.getItem('voya_tour_reviews');
+      return raw ? JSON.parse(raw) : INITIAL_TEXT_REVIEWS;
+    } catch {
+      return INITIAL_TEXT_REVIEWS;
+    }
+  });
+  const [newReviewText, setNewReviewText] = useState('');
+
+  // Admin Internal Notes & Overrides per Booking ID
+  const [bookingMetaMap, setBookingMetaMap] = useState(() => {
+    try {
+      const raw = localStorage.getItem('voya_admin_booking_meta');
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  });
+
   const [bookings, setBookings] = useState([]);
   const [allBookingsAdmin, setAllBookingsAdmin] = useState([]);
-  const [adminTab, setAdminTab] = useState('tours'); // 'tours' | 'bookings'
+  const [adminTab, setAdminTab] = useState('tours'); // 'tours' | 'bookings' | 'analytics'
   const [bookingFilterStatus, setBookingFilterStatus] = useState('Всі');
+  const [adminBookingSearch, setAdminBookingSearch] = useState('');
+  const [editingBookingModal, setEditingBookingModal] = useState(null);
+  const [adminBookingEditForm, setAdminBookingEditForm] = useState({
+    status: 'Підтверджено',
+    startDate: '',
+    guests: 1,
+    adminNote: ''
+  });
+
   const [profileTab, setProfileTab] = useState('bookings');
-  const [userBookingFilter, setUserBookingFilter] = useState('Всі'); // 'Всі' | 'Підтверджено' | 'Скасовано'
+  const [userBookingFilter, setUserBookingFilter] = useState('Всі');
   const [userBookingSearch, setUserBookingSearch] = useState('');
   const [profileError, setProfileError] = useState('');
 
@@ -584,9 +856,12 @@ export default function App() {
     description: ''
   });
 
-  // Tour Details Modal & Toast
+  // Tour Details Modal & Booking Form
   const [selectedTour, setSelectedTour] = useState(null);
+  const [modalContentTab, setModalContentTab] = useState('overview'); // 'overview' | 'itinerary' | 'reviews'
   const [activeGalleryIdx, setActiveGalleryIdx] = useState(0);
+  const [promoInput, setPromoInput] = useState('');
+  const [appliedPromo, setAppliedPromo] = useState(null);
   const [bookingForm, setBookingForm] = useState({
     startDate: '2026-07-12',
     guests: 1,
@@ -600,6 +875,25 @@ export default function App() {
     setTimeout(() => setToastMessage(null), 3500);
   };
 
+  useEffect(() => {
+    try {
+      localStorage.setItem('voya_currency', currency);
+    } catch {}
+  }, [currency]);
+
+  // Автоматичне підхоплення реферального коду з URL (?ref=VOYA-...)
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const ref = params.get('ref');
+      if (ref && !user) {
+        setAuthMode('register');
+        setAuthForm((prev) => ({ ...prev, referralCode: ref.toUpperCase() }));
+        setAuthModalOpen(true);
+      }
+    } catch {}
+  }, []);
+
   const currentLoyalty = useMemo(
     () => resolveLoyaltyTier(user?.bonusMiles || 0),
     [user?.bonusMiles]
@@ -609,6 +903,13 @@ export default function App() {
     const idx = LOYALTY_TIERS.findIndex((t) => t.name === currentLoyalty.name);
     return idx >= 0 && idx < LOYALTY_TIERS.length - 1 ? LOYALTY_TIERS[idx + 1] : null;
   }, [currentLoyalty]);
+
+  const applyBookingMeta = (list) => {
+    return list.map((b) => {
+      const meta = bookingMetaMap[b.id];
+      return meta ? { ...b, ...meta } : b;
+    });
+  };
 
   const fetchToursFromBackend = () => {
     fetch(`${API_URL}/tours`)
@@ -623,6 +924,8 @@ export default function App() {
               departures: localMatch?.departures || getTourDepartures(item),
               gallery: localMatch?.gallery || [item.imageUrl],
               highlights: localMatch?.highlights || ['Трансфер включено', 'Підтримка 24/7'],
+              itinerary: localMatch?.itinerary || getTourItinerary(item),
+              mapCoords: localMatch?.mapCoords || { x: 52, y: 40 },
               region: localMatch?.region || 'Європа',
               reviewsCount: localMatch?.reviewsCount || 84
             };
@@ -638,7 +941,7 @@ export default function App() {
     fetch(`${API_URL}/bookings`)
       .then((res) => res.json())
       .then((data) => {
-        if (Array.isArray(data)) setAllBookingsAdmin(data);
+        if (Array.isArray(data)) setAllBookingsAdmin(applyBookingMeta(data));
       })
       .catch(() => {});
   };
@@ -647,7 +950,6 @@ export default function App() {
     fetchToursFromBackend();
   }, []);
 
-  // Load saved tours whenever user logs in or out
   useEffect(() => {
     setSavedIds(loadSavedIdsForUser(user));
   }, [user?.email]);
@@ -665,7 +967,7 @@ export default function App() {
       .then((res) => res.json())
       .then((data) => {
         if (Array.isArray(data)) {
-          const mapped = data.map((b) => {
+          const mapped = applyBookingMeta(data).map((b) => {
             const tour = tours.find((t) => t.id === b.tourId);
             return { ...b, imageUrl: tour?.imageUrl || INITIAL_TOURS[0].imageUrl };
           });
@@ -677,18 +979,19 @@ export default function App() {
     if (user.role === 'admin' || user.email === 'admin@voya.travel') {
       fetchAllAdminBookings();
     }
-  }, [user, tours]);
+  }, [user, tours, bookingMetaMap]);
 
   const openAuthModal = (mode = 'login') => {
     setAuthMode(mode);
     setAuthError('');
-    setAuthForm({
+    setAuthForm((prev) => ({
       name: '',
       email: '',
       password: '',
       phone: '+380 ',
-      avatarUrl: ''
-    });
+      avatarUrl: '',
+      referralCode: mode === 'register' ? prev.referralCode : ''
+    }));
     setAuthModalOpen(true);
   };
 
@@ -754,8 +1057,21 @@ export default function App() {
         return;
       }
 
-      const tierInfo = resolveLoyaltyTier(data.bonusMiles || 500);
-      setUser({ ...data, tier: data.tier || tierInfo.name });
+      const hasReferral =
+        authMode === 'register' && authForm.referralCode.trim().toUpperCase().startsWith('VOYA-');
+      const finalMiles = (data.bonusMiles || 500) + (hasReferral ? 500 : 0);
+      const tierInfo = resolveLoyaltyTier(finalMiles);
+      const finalUser = { ...data, bonusMiles: finalMiles, tier: tierInfo.name };
+
+      if (hasReferral) {
+        fetch(`${API_URL}/users/update`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(finalUser)
+        }).catch(() => {});
+      }
+
+      setUser(finalUser);
       setBackendConnected(true);
       setAuthModalOpen(false);
       if (data.role === 'admin' || data.email === 'admin@voya.travel') {
@@ -763,9 +1079,19 @@ export default function App() {
         showToast('Вхід виконано як Адміністратор VOYA');
       } else {
         setActivePage('profile');
+        if (authMode === 'register') {
+          addNotification(
+            'Вітаємо у VOYA Club!',
+            hasReferral
+              ? 'Вам нараховано 1000 миль (500 вітальних + 500 за реферальним кодом)!'
+              : 'Вам нараховано 500 вітальних миль за реєстрацію.'
+          );
+        }
         showToast(
           authMode === 'register'
-            ? `Акаунт створено та збережено! Вітаємо, ${data.name}!`
+            ? hasReferral
+              ? `Акаунт створено! Нараховано +1000 миль за запрошенням!`
+              : `Акаунт створено та збережено! Вітаємо, ${data.name}!`
             : `З поверненням, ${data.name}!`
         );
       }
@@ -818,7 +1144,7 @@ export default function App() {
     }
   };
 
-  // --- ADMIN CRUD HANDLERS ---
+  // --- ADMIN CRUD & DUPLICATE TOUR HANDLERS ---
   const openCreateTourModal = () => {
     setEditingTourId(null);
     setTourForm({
@@ -853,14 +1179,19 @@ export default function App() {
     setTourEditorOpen(true);
   };
 
-  const handleSaveTourAdmin = async (e) => {
-    e.preventDefault();
+  const handleDuplicateTourAdmin = async (tour) => {
     const payload = {
-      ...tourForm,
-      id: editingTourId || 0,
-      durationDays: Number(tourForm.durationDays),
-      price: Number(tourForm.price),
-      rating: Number(tourForm.rating)
+      id: 0,
+      title: `${tour.title} (Копія)`,
+      country: tour.country,
+      category: tour.category,
+      transport: tour.transport,
+      meals: tour.meals,
+      durationDays: Number(tour.durationDays),
+      price: Number(tour.price),
+      rating: Number(tour.rating || 4.9),
+      imageUrl: tour.imageUrl,
+      description: tour.description
     };
 
     try {
@@ -874,10 +1205,52 @@ export default function App() {
         const enrichedTour = {
           ...savedTour,
           departures: getTourDepartures(savedTour),
-          gallery: [savedTour.imageUrl],
-          highlights: ['Трансфер включено', 'Підтримка VOYA 24/7'],
-          region: 'Європа',
-          reviewsCount: 12
+          gallery: tour.gallery || [savedTour.imageUrl],
+          highlights: tour.highlights || ['Трансфер включено', 'Підтримка VOYA 24/7'],
+          itinerary: tour.itinerary || getTourItinerary(savedTour),
+          mapCoords: tour.mapCoords || { x: 54, y: 38 },
+          region: tour.region || 'Європа',
+          reviewsCount: 1
+        };
+        setTours((prev) => [...prev, enrichedTour]);
+        showToast(`Створено копію туру «${savedTour.title}»`);
+      }
+    } catch {
+      showToast('Не вдалося дублювати тур');
+    }
+  };
+
+  const handleSaveTourAdmin = async (e) => {
+    e.preventDefault();
+    const oldTour = editingTourId ? tours.find((t) => t.id === editingTourId) : null;
+    const newPrice = Number(tourForm.price);
+
+    const payload = {
+      ...tourForm,
+      id: editingTourId || 0,
+      durationDays: Number(tourForm.durationDays),
+      price: newPrice,
+      rating: Number(tourForm.rating)
+    };
+
+    try {
+      const res = await fetch(`${API_URL}/tours`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        const savedTour = await res.json();
+        const enrichedTour = {
+          ...oldTour,
+          ...savedTour,
+          departures: oldTour?.departures || getTourDepartures(savedTour),
+          gallery: oldTour?.gallery || [savedTour.imageUrl],
+          highlights: oldTour?.highlights || ['Трансфер включено', 'Підтримка VOYA 24/7'],
+          itinerary: oldTour?.itinerary || getTourItinerary(savedTour),
+          mapCoords: oldTour?.mapCoords || { x: 54, y: 38 },
+          region: oldTour?.region || 'Європа',
+          reviewsCount: oldTour?.reviewsCount || 12
         };
 
         setTours((prev) => {
@@ -886,6 +1259,15 @@ export default function App() {
             ? prev.map((t) => (t.id === enrichedTour.id ? enrichedTour : t))
             : [...prev, enrichedTour];
         });
+
+        // Сповіщення користувачам, які відстежують ціну на цей тур
+        if (oldTour && newPrice < Number(oldTour.price)) {
+          addNotification(
+            `Зниження ціни на тур!`,
+            `Маршрут «${savedTour.title}» подешевшав з $${oldTour.price} до $${newPrice}!`
+          );
+        }
+
         setTourEditorOpen(false);
         showToast(
           editingTourId
@@ -910,6 +1292,56 @@ export default function App() {
     }
   };
 
+  // --- ADMIN EDIT BOOKING STATUS / DATE / INTERNAL NOTES ---
+  const openEditBookingAdmin = (booking) => {
+    setEditingBookingModal(booking);
+    setAdminBookingEditForm({
+      status: booking.status || 'Підтверджено',
+      startDate: booking.startDate || '',
+      guests: Number(booking.guests) || 1,
+      adminNote: booking.adminNote || ''
+    });
+  };
+
+  const handleSaveBookingAdmin = (e) => {
+    e.preventDefault();
+    if (!editingBookingModal) return;
+    const id = editingBookingModal.id;
+
+    if (
+      adminBookingEditForm.status === 'Скасовано' &&
+      editingBookingModal.status !== 'Скасовано'
+    ) {
+      handleCancelBooking(id);
+    }
+
+    const updatedFields = {
+      status: adminBookingEditForm.status,
+      startDate: adminBookingEditForm.startDate,
+      guests: Number(adminBookingEditForm.guests),
+      adminNote: adminBookingEditForm.adminNote.trim()
+    };
+
+    const nextMeta = {
+      ...bookingMetaMap,
+      [id]: updatedFields
+    };
+    setBookingMetaMap(nextMeta);
+    try {
+      localStorage.setItem('voya_admin_booking_meta', JSON.stringify(nextMeta));
+    } catch {}
+
+    setAllBookingsAdmin((prev) =>
+      prev.map((b) => (b.id === id ? { ...b, ...updatedFields } : b))
+    );
+    setBookings((prev) =>
+      prev.map((b) => (b.id === id ? { ...b, ...updatedFields } : b))
+    );
+
+    setEditingBookingModal(null);
+    showToast(`Замовлення ${id} оновлено`);
+  };
+
   const toggleSaveTour = (e, id) => {
     e?.stopPropagation();
     setSavedIds((prev) => {
@@ -923,7 +1355,43 @@ export default function App() {
     });
   };
 
-  // --- TOUR RATING HANDLER ---
+  const toggleWatchTour = (e, tour) => {
+    e?.stopPropagation();
+    setWatchedTourIds((prev) => {
+      const exists = prev.includes(tour.id);
+      const next = exists ? prev.filter((id) => id !== tour.id) : [...prev, tour.id];
+      try {
+        localStorage.setItem('voya_watched_tours', JSON.stringify(next));
+      } catch {}
+      if (!exists) {
+        addNotification(
+          `Відстеження увімкнено`,
+          `Ми повідомимо вас, якщо зміниться ціна або кількість місць на тур «${tour.title}».`
+        );
+        showToast('Сповіщення про зміну ціни та місць увімкнено');
+      } else {
+        showToast('Відстеження туру вимкнено');
+      }
+      return next;
+    });
+  };
+
+  const toggleCompareTour = (e, id) => {
+    e?.stopPropagation();
+    setCompareIds((prev) => {
+      if (prev.includes(id)) {
+        return prev.filter((item) => item !== id);
+      }
+      if (prev.length >= 3) {
+        showToast('Можна порівнювати максимум 3 тури одночасно');
+        return prev;
+      }
+      showToast('Тур додано до порівняння');
+      return [...prev, id];
+    });
+  };
+
+  // --- TOUR RATING & TEXT REVIEW HANDLER ---
   const handleRateTour = (tourId, stars) => {
     const previousRating = userRatings[tourId];
 
@@ -966,10 +1434,42 @@ export default function App() {
     showToast(`Дякуємо! Вашу оцінку ${stars} ★ враховано`);
   };
 
+  const handleAddTextReview = (e) => {
+    e.preventDefault();
+    if (!selectedTour || !newReviewText.trim()) return;
+    const stars = userRatings[selectedTour.id] || 5;
+    const reviewObj = {
+      id: `rev-${Date.now()}`,
+      author: user?.name || 'Мандрівник VOYA',
+      rating: stars,
+      date: new Date().toLocaleDateString('uk-UA'),
+      text: newReviewText.trim()
+    };
+
+    setTourReviews((prev) => {
+      const list = prev[selectedTour.id] || [];
+      const next = { ...prev, [selectedTour.id]: [reviewObj, ...list] };
+      try {
+        localStorage.setItem('voya_tour_reviews', JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+
+    if (!userRatings[selectedTour.id]) {
+      handleRateTour(selectedTour.id, 5);
+    }
+    setNewReviewText('');
+    showToast('Ваш відгук опубліковано!');
+  };
+
   const openTourModal = (tour) => {
     const departures = getTourDepartures(tour);
     setSelectedTour(tour);
+    setModalContentTab('overview');
     setActiveGalleryIdx(0);
+    setPromoInput('');
+    setAppliedPromo(null);
+    setNewReviewText('');
     setBookingForm({
       startDate: departures[0].date,
       guests: 1,
@@ -978,7 +1478,18 @@ export default function App() {
     });
   };
 
-  // Підрахунок вільних місць на обрану дату вильоту
+  const handleApplyPromo = () => {
+    const code = promoInput.trim().toUpperCase();
+    if (!code) return;
+    const promo = PROMO_CODES[code];
+    if (!promo) {
+      showToast('Невірний промокод. Спробуйте VOYA10 або SUMMER2026');
+      return;
+    }
+    setAppliedPromo({ code, ...promo });
+    showToast(`Промокод ${code} активовано!`);
+  };
+
   const selectedDepartureInfo = useMemo(() => {
     if (!selectedTour) return { departures: [], availableSeats: 0, totalSeats: 0 };
     const departures = getTourDepartures(selectedTour);
@@ -996,7 +1507,7 @@ export default function App() {
         (b) =>
           b.tourId === selectedTour.id &&
           b.startDate === currentDep.date &&
-          b.status === 'Підтверджено'
+          b.status !== 'Скасовано'
       )
       .reduce((sum, b) => sum + (Number(b.guests) || 0), 0);
 
@@ -1010,24 +1521,33 @@ export default function App() {
 
   const bookingPricing = useMemo(() => {
     if (!selectedTour) {
-      return { subtotal: 0, discount: 0, milesUsed: 0, total: 0, earnedMiles: 0 };
+      return { subtotal: 0, promoDiscount: 0, discount: 0, milesUsed: 0, total: 0, earnedMiles: 0 };
     }
     const base = selectedTour.price * bookingForm.guests;
     const ins = bookingForm.insurance ? 45 * bookingForm.guests : 0;
     const subtotal = base + ins;
 
+    let promoDiscount = 0;
+    if (appliedPromo) {
+      promoDiscount =
+        appliedPromo.type === 'percent'
+          ? Math.round((subtotal * appliedPromo.value) / 100)
+          : Math.min(subtotal, appliedPromo.value);
+    }
+
+    const afterPromo = Math.max(0, subtotal - promoDiscount);
     const availableDollars = Math.floor((user?.bonusMiles || 0) * 0.1);
-    const maxAllowedDiscount = Math.floor(subtotal * 0.3);
+    const maxAllowedDiscount = Math.floor(afterPromo * 0.3);
     const discount =
       bookingForm.useMiles && user
         ? Math.min(availableDollars, maxAllowedDiscount)
         : 0;
     const milesUsed = discount * 10;
-    const total = Math.max(0, subtotal - discount);
+    const total = Math.max(0, afterPromo - discount);
     const earnedMiles = Math.round(total * (currentLoyalty.cashbackPercent / 100));
 
-    return { subtotal, discount, milesUsed, total, earnedMiles };
-  }, [selectedTour, bookingForm, user, currentLoyalty]);
+    return { subtotal, promoDiscount, discount, milesUsed, total, earnedMiles };
+  }, [selectedTour, bookingForm, appliedPromo, user, currentLoyalty]);
 
   const handleConfirmBooking = async (e) => {
     e.preventDefault();
@@ -1074,7 +1594,6 @@ export default function App() {
       }
     } catch {}
 
-    // Зберігаємо точні милі цього бронювання локально, щоб бекенд їх не затер
     try {
       const milesMeta = JSON.parse(localStorage.getItem('voya_booking_miles') || '{}');
       milesMeta[newBooking.id] = {
@@ -1084,12 +1603,13 @@ export default function App() {
       localStorage.setItem('voya_booking_miles', JSON.stringify(milesMeta));
     } catch {}
 
+    const prevTierName = currentLoyalty.name;
     const updatedMiles = Math.max(
       0,
       (user.bonusMiles || 0) - bookingPricing.milesUsed + bookingPricing.earnedMiles
     );
-    const updatedTier = resolveLoyaltyTier(updatedMiles).name;
-    const updatedUser = { ...user, bonusMiles: updatedMiles, tier: updatedTier };
+    const updatedTierObj = resolveLoyaltyTier(updatedMiles);
+    const updatedUser = { ...user, bonusMiles: updatedMiles, tier: updatedTierObj.name };
 
     setBookings((prev) => [newBooking, ...prev]);
     setAllBookingsAdmin((prev) => [newBooking, ...prev]);
@@ -1101,6 +1621,25 @@ export default function App() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(updatedUser)
     }).catch(() => {});
+
+    addNotification(
+      `Бронювання ${newBooking.id} підтверджено`,
+      `Тур «${newBooking.tourTitle}» на ${newBooking.startDate}. Нараховано +${bookingPricing.earnedMiles} миль.`
+    );
+    if (updatedTierObj.name !== prevTierName) {
+      addNotification(
+        `Новий статус: VOYA ${updatedTierObj.name}!`,
+        `Вітаємо! Ваш кешбек милями зріс до ${updatedTierObj.cashbackPercent}%.`
+      );
+    }
+
+    const remainingAfter = selectedDepartureInfo.availableSeats - bookingForm.guests;
+    if (watchedTourIds.includes(selectedTour.id) && remainingAfter <= 2) {
+      addNotification(
+        `Залишилось мало місць!`,
+        `На тур «${selectedTour.title}» (${bookingForm.startDate}) залишилось місць: ${remainingAfter}.`
+      );
+    }
 
     setSelectedTour(null);
     setActivePage('profile');
@@ -1178,6 +1717,11 @@ export default function App() {
       if (earnedToDeduct > 0) details.push(`списано ${earnedToDeduct} нарахованих миль`);
       if (usedToRefund > 0) details.push(`повернуто ${usedToRefund} використаних миль`);
 
+      addNotification(
+        `Бронювання ${id} скасовано`,
+        details.length > 0 ? `Перерахунок бонусів: ${details.join(', ')}.` : 'Статус оновлено.'
+      );
+
       showToast(
         details.length > 0
           ? `Бронювання ${id} скасовано (${details.join(', ')})`
@@ -1212,10 +1756,28 @@ export default function App() {
     [tours, savedIds]
   );
 
+  const comparedToursList = useMemo(
+    () => tours.filter((t) => compareIds.includes(t.id)),
+    [tours, compareIds]
+  );
+
   const filteredAdminBookings = useMemo(() => {
-    if (bookingFilterStatus === 'Всі') return allBookingsAdmin;
-    return allBookingsAdmin.filter((b) => b.status === bookingFilterStatus);
-  }, [allBookingsAdmin, bookingFilterStatus]);
+    return allBookingsAdmin
+      .filter((b) =>
+        bookingFilterStatus === 'Всі' ? true : b.status === bookingFilterStatus
+      )
+      .filter((b) => {
+        if (!adminBookingSearch.trim()) return true;
+        const q = adminBookingSearch.toLowerCase();
+        return (
+          b.id?.toLowerCase().includes(q) ||
+          b.customerName?.toLowerCase().includes(q) ||
+          b.customerEmail?.toLowerCase().includes(q) ||
+          b.tourTitle?.toLowerCase().includes(q) ||
+          b.country?.toLowerCase().includes(q)
+        );
+      });
+  }, [allBookingsAdmin, bookingFilterStatus, adminBookingSearch]);
 
   const filteredUserBookings = useMemo(() => {
     return bookings
@@ -1233,14 +1795,14 @@ export default function App() {
       })
       .sort((a, b) => {
         if (userBookingFilter === 'Всі' && a.status !== b.status) {
-          return a.status === 'Підтверджено' ? -1 : 1;
+          return a.status !== 'Скасовано' ? -1 : 1;
         }
         return 0;
       });
   }, [bookings, userBookingFilter, userBookingSearch]);
 
   const userBookingCounts = useMemo(() => {
-    const confirmed = bookings.filter((b) => b.status === 'Підтверджено').length;
+    const confirmed = bookings.filter((b) => b.status !== 'Скасовано').length;
     const cancelled = bookings.filter((b) => b.status === 'Скасовано').length;
     return {
       all: bookings.length,
@@ -1249,7 +1811,106 @@ export default function App() {
     };
   }, [bookings]);
 
+  // Admin Low-Seat / Sold-Out Alerts
+  const adminSeatAlerts = useMemo(() => {
+    const alerts = [];
+    tours.forEach((tour) => {
+      const deps = getTourDepartures(tour);
+      deps.forEach((dep) => {
+        const booked = allBookingsAdmin
+          .filter(
+            (b) =>
+              b.tourId === tour.id &&
+              b.startDate === dep.date &&
+              b.status !== 'Скасовано'
+          )
+          .reduce((sum, b) => sum + (Number(b.guests) || 0), 0);
+        const left = Math.max(0, dep.totalSeats - booked);
+        if (left <= 2) {
+          alerts.push({
+            tourId: tour.id,
+            title: tour.title,
+            date: dep.date,
+            left,
+            total: dep.totalSeats
+          });
+        }
+      });
+    });
+    return alerts;
+  }, [tours, allBookingsAdmin]);
+
+  // Admin Analytics Metrics (Best-selling tours, countries, categories)
+  const adminAnalytics = useMemo(() => {
+    const active = allBookingsAdmin.filter((b) => b.status !== 'Скасовано');
+    const cancelled = allBookingsAdmin.filter((b) => b.status === 'Скасовано');
+    const totalRevenue = active.reduce((sum, b) => sum + (Number(b.totalPrice) || 0), 0);
+    const totalGuests = active.reduce((sum, b) => sum + (Number(b.guests) || 1), 0);
+    const avgOrder = active.length > 0 ? Math.round(totalRevenue / active.length) : 0;
+
+    // Топ турів за продажами
+    const byTourMap = {};
+    active.forEach((b) => {
+      const key = b.tourTitle || `Тур #${b.tourId}`;
+      if (!byTourMap[key]) {
+        byTourMap[key] = { title: key, country: b.country, count: 0, guests: 0, revenue: 0 };
+      }
+      byTourMap[key].count += 1;
+      byTourMap[key].guests += Number(b.guests) || 1;
+      byTourMap[key].revenue += Number(b.totalPrice) || 0;
+    });
+    const topTours = Object.values(byTourMap).sort((a, b) => b.revenue - a.revenue);
+
+    // Топ країн
+    const byCountryMap = {};
+    active.forEach((b) => {
+      const key = b.country || 'Інше';
+      if (!byCountryMap[key]) byCountryMap[key] = { country: key, count: 0, revenue: 0 };
+      byCountryMap[key].count += 1;
+      byCountryMap[key].revenue += Number(b.totalPrice) || 0;
+    });
+    const topCountries = Object.values(byCountryMap).sort((a, b) => b.revenue - a.revenue);
+
+    // Топ категорій
+    const byCategoryMap = {};
+    active.forEach((b) => {
+      const matchedTour = tours.find((t) => t.id === b.tourId);
+      const cat = matchedTour?.category || 'Інше';
+      if (!byCategoryMap[cat]) byCategoryMap[cat] = { category: cat, count: 0, revenue: 0 };
+      byCategoryMap[cat].count += 1;
+      byCategoryMap[cat].revenue += Number(b.totalPrice) || 0;
+    });
+    const topCategories = Object.values(byCategoryMap).sort((a, b) => b.revenue - a.revenue);
+
+    return {
+      confirmedCount: active.length,
+      cancelledCount: cancelled.length,
+      totalRevenue,
+      totalGuests,
+      avgOrder,
+      topTours,
+      topCountries,
+      topCategories
+    };
+  }, [allBookingsAdmin, tours]);
+
+  const unreadNotificationsCount = useMemo(
+    () => notifications.filter((n) => !n.read).length,
+    [notifications]
+  );
+
+  const selectedMapTour = useMemo(
+    () => tours.find((t) => t.id === selectedMapTourId) || tours[0],
+    [tours, selectedMapTourId]
+  );
+
   const isAdmin = user?.role === 'admin' || user?.email === 'admin@voya.travel';
+
+  const referralShareLink = useMemo(() => {
+    const code = getReferralCodeForUser(user);
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://voya-travel-app.vercel.app';
+    return `${origin}/?ref=${code}`;
+  }, [user]);
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 font-sans">
@@ -1258,6 +1919,28 @@ export default function App() {
         <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-slate-700">
           <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
           <span className="text-sm font-medium">{toastMessage}</span>
+        </div>
+      )}
+
+      {/* Floating Compare Bar */}
+      {compareIds.length > 0 && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-4">
+          <div className="flex items-center gap-2 text-xs font-bold">
+            <Scale className="w-4 h-4 text-teal-400" />
+            <span>Обрано для порівняння: {compareIds.length} / 3</span>
+          </div>
+          <button
+            onClick={() => setCompareModalOpen(true)}
+            className="px-3.5 py-1.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-black transition"
+          >
+            Порівняти
+          </button>
+          <button
+            onClick={() => setCompareIds([])}
+            className="text-xs text-slate-400 hover:text-white"
+          >
+            Очистити
+          </button>
         </div>
       )}
 
@@ -1311,21 +1994,72 @@ export default function App() {
           </nav>
 
           {/* Right User Actions */}
-          <div className="flex items-center gap-2.5">
-            <span
-              className={`hidden xl:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium ${
-                backendConnected
-                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                  : 'bg-amber-50 text-amber-700 border border-amber-200'
-              }`}
+          <div className="flex items-center gap-2">
+            {/* Currency Switcher */}
+            <select
+              value={currency}
+              onChange={(e) => setCurrency(e.target.value)}
+              title="Валюта відображення цін"
+              className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/70 text-xs font-bold text-slate-700 focus:outline-none cursor-pointer"
             >
-              <span
-                className={`w-2 h-2 rounded-full ${
-                  backendConnected ? 'bg-emerald-500' : 'bg-amber-500'
-                }`}
-              />
-              {backendConnected ? 'Online' : 'Offline Mode'}
-            </span>
+              {Object.values(CURRENCIES).map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+
+            {/* Notifications Center Bell */}
+            <div className="relative">
+              <button
+                onClick={() => setNotificationsOpen((prev) => !prev)}
+                className="relative p-2.5 rounded-xl text-slate-600 hover:bg-slate-100 transition"
+                title="Сповіщення"
+              >
+                <Bell className="w-5 h-5" />
+                {unreadNotificationsCount > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-teal-600 text-white text-[10px] font-bold flex items-center justify-center">
+                    {unreadNotificationsCount}
+                  </span>
+                )}
+              </button>
+
+              {notificationsOpen && (
+                <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-3xl shadow-2xl border border-slate-200 p-4 z-50">
+                  <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+                    <span className="text-sm font-black text-slate-900">Центр сповіщень</span>
+                    <button
+                      onClick={markAllNotificationsRead}
+                      className="text-xs font-bold text-teal-600 hover:underline"
+                    >
+                      Прочитати всі
+                    </button>
+                  </div>
+                  <div className="max-h-72 overflow-y-auto space-y-2.5">
+                    {notifications.length === 0 ? (
+                      <p className="text-xs text-slate-400 text-center py-6">Сповіщень немає</p>
+                    ) : (
+                      notifications.map((n) => (
+                        <div
+                          key={n.id}
+                          className={`p-3 rounded-2xl border text-xs ${
+                            n.read
+                              ? 'bg-slate-50/60 border-slate-100 text-slate-600'
+                              : 'bg-teal-50/50 border-teal-200 text-slate-800'
+                          }`}
+                        >
+                          <div className="flex justify-between items-start gap-2 font-bold text-slate-900">
+                            <span>{n.title}</span>
+                            <span className="text-[10px] text-slate-400 shrink-0">{n.time}</span>
+                          </div>
+                          <p className="mt-1 leading-relaxed">{n.text}</p>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
 
             {user ? (
               <>
@@ -1372,17 +2106,17 @@ export default function App() {
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => openAuthModal('login')}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 transition"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 transition"
                 >
                   <LogIn className="w-4 h-4" />
-                  Увійти
+                  <span className="hidden sm:inline">Увійти</span>
                 </button>
                 <button
                   onClick={() => openAuthModal('register')}
                   className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-bold bg-teal-600 hover:bg-teal-700 text-white shadow-md shadow-teal-600/20 transition"
                 >
                   <UserPlus className="w-4 h-4" />
-                  Реєстрація
+                  <span className="hidden sm:inline">Реєстрація</span>
                 </button>
               </div>
             )}
@@ -1539,8 +2273,13 @@ export default function App() {
                   <TourCard
                     key={tour.id}
                     tour={tour}
+                    formatMoney={formatMoney}
                     isSaved={savedIds.includes(tour.id)}
+                    isWatched={watchedTourIds.includes(tour.id)}
+                    isCompared={compareIds.includes(tour.id)}
                     onToggleSave={toggleSaveTour}
+                    onToggleWatch={toggleWatchTour}
+                    onToggleCompare={toggleCompareTour}
                     onSelect={openTourModal}
                   />
                 ))}
@@ -1557,7 +2296,7 @@ export default function App() {
                     Отримуйте до 20% кешбеку милями з кожної подорожі
                   </h3>
                   <p className="text-sm text-slate-300 mt-2 leading-relaxed">
-                    Накопичуйте милі за бронювання, підвищуйте статус до Gold та Platinum, відкривайте доступ до Lounge Key та оплачуйте до 30% вартості наступних турів милями.
+                    Накопичуйте милі за бронювання, запрошуйте друзів за персональним QR-кодом та оплачуйте до 30% вартості наступних турів милями.
                   </p>
                 </div>
                 <button
@@ -1579,7 +2318,7 @@ export default function App() {
               <div>
                 <h1 className="text-3xl font-black text-slate-900">Каталог подорожей</h1>
                 <p className="text-slate-600 mt-1">
-                  Оберіть ідеальний маршрут за категорією, бюджетом або країною
+                  Оберіть ідеальний маршрут, увімкніть сповіщення про знижки або порівняйте пропозиції
                 </p>
               </div>
               {isAdmin && (
@@ -1638,7 +2377,7 @@ export default function App() {
                     <SlidersHorizontal className="w-3.5 h-3.5 text-teal-600" />
                     Макс. бюджет:
                   </span>
-                  <span className="text-teal-700">${maxPrice}</span>
+                  <span className="text-teal-700">{formatMoney(maxPrice)}</span>
                 </div>
                 <input
                   type="range"
@@ -1683,8 +2422,13 @@ export default function App() {
                 <TourCard
                   key={tour.id}
                   tour={tour}
+                  formatMoney={formatMoney}
                   isSaved={savedIds.includes(tour.id)}
+                  isWatched={watchedTourIds.includes(tour.id)}
+                  isCompared={compareIds.includes(tour.id)}
                   onToggleSave={toggleSaveTour}
+                  onToggleWatch={toggleWatchTour}
+                  onToggleCompare={toggleCompareTour}
                   onSelect={openTourModal}
                 />
               ))}
@@ -1692,17 +2436,105 @@ export default function App() {
           </section>
         )}
 
-        {/* ================= PAGE 3: DESTINATIONS ================= */}
+        {/* ================= PAGE 3: DESTINATIONS + INTERACTIVE MAP ================= */}
         {activePage === 'destinations' && (
           <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-            <div className="max-w-2xl mb-10">
+            <div className="max-w-2xl mb-8">
               <span className="text-xs font-bold uppercase tracking-widest text-teal-600">
                 Географія VOYA
               </span>
-              <h1 className="text-3xl font-black text-slate-900 mt-1">Напрямки світу</h1>
+              <h1 className="text-3xl font-black text-slate-900 mt-1">Інтерактивна мапа та регіони</h1>
               <p className="text-slate-600 mt-2">
-                Оберіть регіон, щоб переглянути доступні маршрути, круїзи та авторські тури.
+                Натискайте на точки на карті світу, щоб переглянути маршрут, або оберіть регіон нижче.
               </p>
+            </div>
+
+            {/* Interactive World Map Card */}
+            <div className="bg-slate-900 rounded-3xl p-6 sm:p-8 text-white mb-12 shadow-xl border border-slate-800 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <div className="lg:col-span-8 relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 h-72 sm:h-96">
+                <svg
+                  viewBox="0 0 1000 500"
+                  className="w-full h-full object-cover opacity-35 text-teal-400"
+                  fill="currentColor"
+                >
+                  <path d="M120,110 Q180,80 250,110 T320,170 L280,230 L210,220 L150,180 Z" />
+                  <path d="M260,260 Q310,270 330,330 T290,440 L250,420 L240,320 Z" />
+                  <path d="M440,90 Q520,70 580,100 T610,170 L530,190 L450,170 Z" />
+                  <path d="M460,200 Q540,190 580,250 T550,380 L490,370 L450,270 Z" />
+                  <path d="M600,100 Q740,80 860,130 T890,240 L760,260 L630,210 Z" />
+                  <path d="M770,320 Q850,310 890,360 T840,420 L770,400 Z" />
+                </svg>
+
+                <div className="absolute top-3 left-4 flex items-center gap-2 text-xs font-bold text-teal-300">
+                  <Globe className="w-4 h-4" />
+                  <span>Доступні маршрути VOYA ({tours.length})</span>
+                </div>
+
+                {tours.map((t) => {
+                  const coords = t.mapCoords || { x: 50, y: 40 };
+                  const isSelected = selectedMapTour?.id === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setSelectedMapTourId(t.id)}
+                      style={{ left: `${coords.x}%`, top: `${coords.y}%` }}
+                      className={`-translate-x-1/2 -translate-y-1/2 absolute group flex items-center gap-1.5 transition ${
+                        isSelected ? 'z-20 scale-110' : 'z-10 hover:scale-110'
+                      }`}
+                    >
+                      <span
+                        className={`w-4 h-4 rounded-full border-2 border-white shadow-lg flex items-center justify-center ${
+                          isSelected ? 'bg-amber-400 ring-4 ring-amber-400/40' : 'bg-teal-500'
+                        }`}
+                      />
+                      <span
+                        className={`px-2 py-0.5 rounded-lg text-[11px] font-bold whitespace-nowrap shadow-md ${
+                          isSelected
+                            ? 'bg-white text-slate-900'
+                            : 'bg-slate-900/85 text-white border border-slate-700'
+                        }`}
+                      >
+                        {t.country}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {selectedMapTour && (
+                <div className="lg:col-span-4 bg-white/5 border border-white/10 rounded-2xl p-5 flex flex-col justify-between">
+                  <div>
+                    <img
+                      src={selectedMapTour.imageUrl}
+                      alt={selectedMapTour.title}
+                      className="w-full h-40 object-cover rounded-xl mb-4"
+                    />
+                    <span className="text-[11px] font-bold uppercase text-teal-400">
+                      {selectedMapTour.country} • {selectedMapTour.durationDays} днів
+                    </span>
+                    <h3 className="text-lg font-black text-white mt-1">{selectedMapTour.title}</h3>
+                    <p className="text-xs text-slate-300 mt-2 line-clamp-3 leading-relaxed">
+                      {selectedMapTour.description}
+                    </p>
+                  </div>
+
+                  <div className="pt-4 mt-4 border-t border-white/10 flex items-center justify-between">
+                    <div>
+                      <span className="text-[11px] text-slate-400 block">Вартість від</span>
+                      <span className="text-xl font-black text-teal-300">
+                        {formatMoney(selectedMapTour.price)}
+                      </span>
+                    </div>
+                    <button
+                      onClick={() => openTourModal(selectedMapTour)}
+                      className="px-4 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-black transition"
+                    >
+                      Відкрити тур
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
@@ -1740,7 +2572,7 @@ export default function App() {
           </section>
         )}
 
-        {/* ================= PAGE: VOYA CLUB LOYALTY ================= */}
+        {/* ================= PAGE: VOYA CLUB LOYALTY + REFERRAL QR ================= */}
         {activePage === 'loyalty' && (
           <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
             <div className="max-w-3xl mb-10">
@@ -1752,7 +2584,7 @@ export default function App() {
                 Подорожуйте більше — отримуйте привілеї
               </h1>
               <p className="text-slate-600 mt-2 leading-relaxed">
-                10 миль = $1 знижки. Милі нараховуються автоматично після кожного підтвердженого бронювання та списуються у разі його скасування.
+                10 миль = {formatMoney(1)} знижки. Милі нараховуються автоматично після кожного підтвердженого бронювання та за запрошення друзів.
               </p>
             </div>
 
@@ -1776,7 +2608,7 @@ export default function App() {
                       <strong className="text-white">
                         {(user.bonusMiles || 0).toLocaleString()} миль
                       </strong>{' '}
-                      (знижка до ${Math.floor((user.bonusMiles || 0) * 0.1)})
+                      (знижка до {formatMoney(Math.floor((user.bonusMiles || 0) * 0.1))})
                     </p>
                   </div>
 
@@ -1813,6 +2645,67 @@ export default function App() {
                 </div>
               </div>
             )}
+
+            {/* Referral Program Card with QR Code */}
+            <div className="bg-white rounded-3xl p-7 border border-slate-200/80 shadow-sm mb-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div className="max-w-xl">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-teal-700 text-xs font-bold mb-2">
+                  <Share2 className="w-3.5 h-3.5" />
+                  Приведи друга — бонус +500 миль кожному
+                </div>
+                <h3 className="text-xl font-black text-slate-900">
+                  Поділіться QR-кодом або запрошенням з друзями
+                </h3>
+                <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                  Відскануйте QR-код камерою смартфона або скопіюйте реферальний код. Коли друг зареєструється за вашим запрошенням, обидва акаунти отримають +500 бонусних миль.
+                </p>
+
+                {user ? (
+                  <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                    <div className="px-4 py-2.5 rounded-xl bg-slate-100 font-mono text-sm font-black text-slate-900 border border-slate-200">
+                      {getReferralCodeForUser(user)}
+                    </div>
+                    <button
+                      onClick={() => {
+                        navigator.clipboard?.writeText(getReferralCodeForUser(user));
+                        showToast('Реферальний код скопійовано!');
+                      }}
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition"
+                    >
+                      <Copy className="w-3.5 h-3.5" />
+                      Копіювати код
+                    </button>
+                    <button
+                      onClick={() => {
+                        navigator.clipboard?.writeText(referralShareLink);
+                        showToast('Посилання-запрошення скопійовано!');
+                      }}
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition"
+                    >
+                      <Share2 className="w-3.5 h-3.5" />
+                      Посилання
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => openAuthModal('register')}
+                    className="mt-4 px-5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition"
+                  >
+                    Увійти, щоб отримати персональний QR-код
+                  </button>
+                )}
+              </div>
+
+              {user && (
+                <div className="flex flex-col items-center bg-slate-50 p-4 rounded-2xl border border-slate-200/80 shrink-0">
+                  <QrCodeSvg value={referralShareLink} size={132} />
+                  <span className="text-[11px] font-mono font-bold text-slate-500 mt-2 flex items-center gap-1">
+                    <QrCode className="w-3.5 h-3.5 text-teal-600" />
+                    Скануй для +500 миль
+                  </span>
+                </div>
+              )}
+            </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               {LOYALTY_TIERS.map((tier) => {
@@ -1909,7 +2802,7 @@ export default function App() {
                       <span className="text-sm font-medium text-teal-300">миль</span>
                     </div>
                     <p className="text-xs text-slate-300 mt-2">
-                      Еквівалент знижки ${Math.floor((user.bonusMiles || 0) * 0.1)} на наступну подорож
+                      Еквівалент знижки {formatMoney(Math.floor((user.bonusMiles || 0) * 0.1))} на наступну подорож
                     </p>
                   </div>
 
@@ -2074,10 +2967,9 @@ export default function App() {
                                   Код: {b.id}
                                 </span>
                                 <span
-                                  className={`px-3 py-1 rounded-full text-xs font-bold ${
-                                    b.status === 'Підтверджено'
-                                      ? 'bg-emerald-50 text-emerald-700'
-                                      : 'bg-rose-50 text-rose-700'
+                                  className={`px-3 py-1 rounded-full text-xs font-bold border ${
+                                    BOOKING_STATUS_STYLES[b.status] ||
+                                    'bg-emerald-50 text-emerald-700 border-emerald-200'
                                   }`}
                                 >
                                   {b.status}
@@ -2103,19 +2995,21 @@ export default function App() {
                             <div className="flex flex-wrap items-center justify-between gap-3 pt-4 mt-4 border-t border-slate-100">
                               <div>
                                 <span className="text-xs text-slate-400">Оплачено: </span>
-                                <span className="text-lg font-black text-slate-900">${b.totalPrice}</span>
+                                <span className="text-lg font-black text-slate-900">
+                                  {formatMoney(b.totalPrice)}
+                                </span>
                               </div>
-                              {b.status === 'Підтверджено' && (
+                              {b.status !== 'Скасовано' && (
                                 <div className="flex items-center gap-2">
                                   <button
                                     onClick={() => {
                                       downloadElectronicVoucher(b, user);
-                                      showToast(`Електронний ваучер ${b.id} завантажено`);
+                                      showToast(`QR-ваучер ${b.id} завантажено`);
                                     }}
                                     className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-teal-50 text-teal-700 hover:bg-teal-600 hover:text-white transition"
                                   >
-                                    <FileDown className="w-3.5 h-3.5" />
-                                    Ваучер
+                                    <QrCode className="w-3.5 h-3.5" />
+                                    QR-Ваучер
                                   </button>
                                   <button
                                     onClick={() => handleCancelBooking(b.id)}
@@ -2153,8 +3047,13 @@ export default function App() {
                           <TourCard
                             key={tour.id}
                             tour={tour}
+                            formatMoney={formatMoney}
                             isSaved={true}
+                            isWatched={watchedTourIds.includes(tour.id)}
+                            isCompared={compareIds.includes(tour.id)}
                             onToggleSave={toggleSaveTour}
+                            onToggleWatch={toggleWatchTour}
+                            onToggleCompare={toggleCompareTour}
                             onSelect={openTourModal}
                           />
                         ))}
@@ -2175,7 +3074,6 @@ export default function App() {
                     )}
 
                     <form onSubmit={handleUpdateProfile} className="space-y-5 max-w-lg">
-                      {/* Avatar Editor */}
                       <div className="flex items-center gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
                         <AvatarBadge user={user} size="lg" />
                         <div className="flex-1 space-y-2">
@@ -2266,10 +3164,10 @@ export default function App() {
           </section>
         )}
 
-        {/* ================= PAGE 5: ADMIN PANEL ================= */}
+        {/* ================= PAGE 5: ADMIN PANEL + FULL CRM & CHARTS ================= */}
         {activePage === 'admin' && isAdmin && (
           <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
               <div>
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900 text-amber-400 text-xs font-bold mb-2">
                   <Shield className="w-3.5 h-3.5" />
@@ -2277,7 +3175,7 @@ export default function App() {
                 </div>
                 <h1 className="text-3xl font-black text-slate-900">Управління VOYA</h1>
                 <p className="text-sm text-slate-600 mt-1">
-                  Керуйте каталогом турів та переглядайте всі бронювання клієнтів у реальному часі
+                  Керуйте каталогом, редагуйте замовлення, додавайте нотатки та аналізуйте продажі
                 </p>
               </div>
               <button
@@ -2288,6 +3186,24 @@ export default function App() {
                 Додати новий тур
               </button>
             </div>
+
+            {/* Admin Seat Capacity Alert Banner */}
+            {adminSeatAlerts.length > 0 && (
+              <div className="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-start gap-2.5 text-xs text-amber-900">
+                  <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="font-black">Контроль заповненості груп:</span> на{' '}
+                    <strong>{adminSeatAlerts.length}</strong> вильотів залишилося ≤2 вільних місць (
+                    {adminSeatAlerts
+                      .slice(0, 2)
+                      .map((a) => `${a.title} — ${a.date}: залишилось ${a.left} місць`)
+                      .join('; ')}
+                    ).
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* Admin Stats */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-8">
@@ -2314,23 +3230,23 @@ export default function App() {
                 <div className="text-3xl font-black text-teal-600 mt-1">{allBookingsAdmin.length}</div>
               </div>
               <div
-                onClick={() => setAdminTab('bookings')}
-                className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm cursor-pointer hover:border-teal-300 transition"
+                onClick={() => setAdminTab('analytics')}
+                className={`bg-white p-6 rounded-3xl border shadow-sm cursor-pointer transition ${
+                  adminTab === 'analytics'
+                    ? 'border-teal-500 ring-2 ring-teal-500/15'
+                    : 'border-slate-200/80 hover:border-teal-300'
+                }`}
               >
-                <div className="text-xs font-bold uppercase text-slate-400">Загальна сума замовлень</div>
+                <div className="text-xs font-bold uppercase text-slate-400">Загальна виручка (активні)</div>
                 <div className="text-3xl font-black text-slate-900 mt-1">
-                  $
-                  {allBookingsAdmin
-                    .filter((b) => b.status !== 'Скасовано')
-                    .reduce((acc, b) => acc + (Number(b.totalPrice) || 0), 0)
-                    .toLocaleString()}
+                  {formatMoney(adminAnalytics.totalRevenue)}
                 </div>
               </div>
             </div>
 
             {/* Admin Sub-Navigation Tabs */}
             <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-              <div className="inline-flex bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-xs">
+              <div className="inline-flex flex-wrap bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-xs gap-1">
                 <button
                   onClick={() => setAdminTab('tours')}
                   className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition ${
@@ -2356,33 +3272,29 @@ export default function App() {
                   <Ticket className="w-4 h-4" />
                   Бронювання клієнтів ({allBookingsAdmin.length})
                 </button>
+                <button
+                  onClick={() => {
+                    setAdminTab('analytics');
+                    fetchAllAdminBookings();
+                  }}
+                  className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition ${
+                    adminTab === 'analytics'
+                      ? 'bg-slate-900 text-white'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <BarChart3 className="w-4 h-4" />
+                  Аналітика продажів
+                </button>
               </div>
-
-              {adminTab === 'bookings' && (
-                <div className="flex items-center gap-2">
-                  {['Всі', 'Підтверджено', 'Скасовано'].map((st) => (
-                    <button
-                      key={st}
-                      onClick={() => setBookingFilterStatus(st)}
-                      className={`px-3.5 py-2 rounded-xl text-xs font-bold transition ${
-                        bookingFilterStatus === st
-                          ? 'bg-teal-600 text-white'
-                          : 'bg-white text-slate-600 border border-slate-200 hover:border-teal-400'
-                      }`}
-                    >
-                      {st}
-                    </button>
-                  ))}
-                </div>
-              )}
             </div>
 
-            {/* TAB 1: TOURS MANAGEMENT TABLE */}
+            {/* TAB 1: TOURS MANAGEMENT TABLE (WITH DUPLICATE BUTTON) */}
             {adminTab === 'tours' && (
               <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
                 <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
                   <h2 className="font-black text-slate-900">Каталог турів</h2>
-                  <span className="text-xs text-slate-400">Актуальні пропозиції</span>
+                  <span className="text-xs text-slate-400">Редагування, дублювання та ціни</span>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
@@ -2421,7 +3333,9 @@ export default function App() {
                             </span>
                           </td>
                           <td className="py-4 px-5 text-slate-600">{t.durationDays} днів</td>
-                          <td className="py-4 px-5 font-black text-slate-900">${t.price}</td>
+                          <td className="py-4 px-5 font-black text-slate-900">
+                            {formatMoney(t.price)}
+                          </td>
                           <td className="py-4 px-5 text-right">
                             <div className="inline-flex items-center gap-1.5">
                               <button
@@ -2431,6 +3345,14 @@ export default function App() {
                               >
                                 <Pencil className="w-3.5 h-3.5" />
                                 Редагувати
+                              </button>
+                              <button
+                                onClick={() => handleDuplicateTourAdmin(t)}
+                                title="Створити копію туру"
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-800 text-slate-700 hover:text-white text-xs font-bold transition"
+                              >
+                                <Copy className="w-3.5 h-3.5" />
+                                Копія
                               </button>
                               <button
                                 onClick={() => handleDeleteTourAdmin(t)}
@@ -2449,20 +3371,44 @@ export default function App() {
               </div>
             )}
 
-            {/* TAB 2: ALL CLIENT BOOKINGS TABLE */}
+            {/* TAB 2: ALL CLIENT BOOKINGS TABLE (SEARCH + EDIT + INTERNAL NOTES) */}
             {adminTab === 'bookings' && (
               <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
-                <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-                  <h2 className="font-black text-slate-900">Перелік бронювань клієнтів</h2>
-                  <span className="text-xs text-slate-400">
-                    Показано: {filteredAdminBookings.length} із {allBookingsAdmin.length}
-                  </span>
+                <div className="px-6 py-4 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {['Всі', 'Підтверджено', 'Очікує оплати', 'Завершено', 'Скасовано'].map(
+                      (st) => (
+                        <button
+                          key={st}
+                          onClick={() => setBookingFilterStatus(st)}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                            bookingFilterStatus === st
+                              ? 'bg-teal-600 text-white'
+                              : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                          }`}
+                        >
+                          {st}
+                        </button>
+                      )
+                    )}
+                  </div>
+
+                  <div className="relative lg:w-72">
+                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={adminBookingSearch}
+                      onChange={(e) => setAdminBookingSearch(e.target.value)}
+                      placeholder="Пошук за клієнтом, кодом, туром..."
+                      className="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium focus:outline-none focus:border-teal-500"
+                    />
+                  </div>
                 </div>
 
                 {filteredAdminBookings.length === 0 ? (
                   <div className="p-12 text-center">
                     <Ticket className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-                    <p className="font-bold text-slate-800">Бронювань за обраним фільтром немає</p>
+                    <p className="font-bold text-slate-800">Бронювань за обраним запитом немає</p>
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
@@ -2471,7 +3417,7 @@ export default function App() {
                         <tr className="bg-slate-50 text-[11px] font-bold uppercase text-slate-500 border-b border-slate-100">
                           <th className="py-3.5 px-5">Код</th>
                           <th className="py-3.5 px-5">Клієнт</th>
-                          <th className="py-3.5 px-5">Тур та країна</th>
+                          <th className="py-3.5 px-5">Тур та нотатка</th>
                           <th className="py-3.5 px-5">Дата / Гості</th>
                           <th className="py-3.5 px-5">Сума</th>
                           <th className="py-3.5 px-5">Статус</th>
@@ -2491,6 +3437,12 @@ export default function App() {
                             <td className="py-4 px-5">
                               <div className="font-bold text-slate-900">{b.tourTitle}</div>
                               <div className="text-xs text-teal-600 font-medium">{b.country}</div>
+                              {b.adminNote && (
+                                <div className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-800">
+                                  <StickyNote className="w-3 h-3 shrink-0" />
+                                  <span>{b.adminNote}</span>
+                                </div>
+                              )}
                             </td>
                             <td className="py-4 px-5 text-xs text-slate-600">
                               <div className="font-semibold text-slate-800">{b.startDate}</div>
@@ -2499,40 +3451,35 @@ export default function App() {
                               </div>
                             </td>
                             <td className="py-4 px-5 font-black text-slate-900">
-                              ${Number(b.totalPrice).toLocaleString()}
+                              {formatMoney(b.totalPrice)}
                             </td>
                             <td className="py-4 px-5">
                               <span
-                                className={`px-3 py-1 rounded-full text-xs font-bold ${
-                                  b.status === 'Підтверджено'
-                                    ? 'bg-emerald-50 text-emerald-700'
-                                    : 'bg-rose-50 text-rose-700'
+                                className={`px-3 py-1 rounded-full text-xs font-bold border ${
+                                  BOOKING_STATUS_STYLES[b.status] ||
+                                  'bg-emerald-50 text-emerald-700 border-emerald-200'
                                 }`}
                               >
                                 {b.status}
                               </span>
                             </td>
                             <td className="py-4 px-5 text-right">
-                              {b.status === 'Підтверджено' ? (
-                                <div className="inline-flex items-center gap-1.5">
-                                  <button
-                                    onClick={() => downloadElectronicVoucher(b, user)}
-                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-teal-50 text-teal-700 hover:bg-teal-600 hover:text-white transition"
-                                  >
-                                    <FileDown className="w-3.5 h-3.5" />
-                                    Ваучер
-                                  </button>
-                                  <button
-                                    onClick={() => handleCancelBooking(b.id)}
-                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 transition"
-                                  >
-                                    <Ban className="w-3.5 h-3.5" />
-                                    Скасувати
-                                  </button>
-                                </div>
-                              ) : (
-                                <span className="text-xs text-slate-400">—</span>
-                              )}
+                              <div className="inline-flex items-center gap-1.5">
+                                <button
+                                  onClick={() => openEditBookingAdmin(b)}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-900 text-slate-700 hover:text-white transition"
+                                >
+                                  <Pencil className="w-3.5 h-3.5" />
+                                  Керувати
+                                </button>
+                                <button
+                                  onClick={() => downloadElectronicVoucher(b, user)}
+                                  title="Завантажити QR-ваучер"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-teal-50 text-teal-700 hover:bg-teal-600 hover:text-white transition"
+                                >
+                                  <QrCode className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
                             </td>
                           </tr>
                         ))}
@@ -2540,6 +3487,163 @@ export default function App() {
                     </table>
                   </div>
                 )}
+              </div>
+            )}
+
+            {/* TAB 3: ANALYTICS DASHBOARD (BEST SELLING TOURS, COUNTRIES & CATEGORIES) */}
+            {adminTab === 'analytics' && (
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                  {/* Chart 1: Best-selling Tours */}
+                  <div className="lg:col-span-7 bg-white rounded-3xl p-7 border border-slate-200/80 shadow-sm">
+                    <div className="flex items-center justify-between mb-1">
+                      <h3 className="text-lg font-black text-slate-900 flex items-center gap-2">
+                        <TrendingUp className="w-5 h-5 text-teal-600" />
+                        Що найкраще продається (Топ турів)
+                      </h3>
+                      <span className="text-xs font-bold text-slate-400">За виручкою</span>
+                    </div>
+                    <p className="text-xs text-slate-500 mb-6">
+                      Рейтинг найприбутковіших маршрутів та кількість заброньованих туристів
+                    </p>
+
+                    {adminAnalytics.topTours.length === 0 ? (
+                      <p className="text-sm text-slate-400 py-8 text-center">
+                        Поки немає активних бронювань для побудови графіка
+                      </p>
+                    ) : (
+                      <div className="space-y-4">
+                        {adminAnalytics.topTours.map((item, idx) => {
+                          const maxRev = adminAnalytics.topTours[0]?.revenue || 1;
+                          const pct = Math.max(10, Math.round((item.revenue / maxRev) * 100));
+                          return (
+                            <div key={item.title}>
+                              <div className="flex justify-between items-baseline gap-2 text-xs font-bold mb-1.5">
+                                <span className="text-slate-900 truncate">
+                                  #{idx + 1} {item.title}{' '}
+                                  <span className="text-slate-400 font-normal">
+                                    ({item.count} зам. • {item.guests} ос.)
+                                  </span>
+                                </span>
+                                <span className="text-teal-700 shrink-0">
+                                  {formatMoney(item.revenue)}
+                                </span>
+                              </div>
+                              <div className="h-3 rounded-full bg-slate-100 overflow-hidden">
+                                <div
+                                  className="h-full bg-gradient-to-r from-teal-600 to-emerald-400 rounded-full transition-all"
+                                  style={{ width: `${pct}%` }}
+                                />
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Key Metrics Summary */}
+                  <div className="lg:col-span-5 bg-white rounded-3xl p-7 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                    <div>
+                      <h3 className="text-lg font-black text-slate-900 mb-1">Зведена воронка</h3>
+                      <p className="text-xs text-slate-500 mb-5">Ключові показники ефективності</p>
+
+                      <div className="space-y-3">
+                        <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex justify-between items-center">
+                          <span className="text-xs font-bold text-slate-600">Середній чек замовлення</span>
+                          <span className="text-lg font-black text-slate-900">
+                            {formatMoney(adminAnalytics.avgOrder)}
+                          </span>
+                        </div>
+                        <div className="p-4 rounded-2xl bg-teal-50/70 border border-teal-100 flex justify-between items-center">
+                          <span className="text-xs font-bold text-teal-900">Відправлено туристів</span>
+                          <span className="text-lg font-black text-teal-700">
+                            {adminAnalytics.totalGuests} ос.
+                          </span>
+                        </div>
+                        <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-100 flex justify-between items-center">
+                          <span className="text-xs font-bold text-emerald-800">Активних замовлень</span>
+                          <span className="text-lg font-black text-emerald-700">
+                            {adminAnalytics.confirmedCount}
+                          </span>
+                        </div>
+                        <div className="p-4 rounded-2xl bg-rose-50/70 border border-rose-100 flex justify-between items-center">
+                          <span className="text-xs font-bold text-rose-800">Скасовано замовлень</span>
+                          <span className="text-lg font-black text-rose-700">
+                            {adminAnalytics.cancelledCount}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Row 2: Sales by Country & Category */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="bg-white rounded-3xl p-7 border border-slate-200/80 shadow-sm">
+                    <h3 className="text-base font-black text-slate-900 mb-4">
+                      Популярність країн
+                    </h3>
+                    {adminAnalytics.topCountries.length === 0 ? (
+                      <p className="text-xs text-slate-400 py-6 text-center">Немає даних</p>
+                    ) : (
+                      <div className="space-y-3.5">
+                        {adminAnalytics.topCountries.map((c) => {
+                          const maxC = adminAnalytics.topCountries[0]?.revenue || 1;
+                          const pct = Math.max(10, Math.round((c.revenue / maxC) * 100));
+                          return (
+                            <div key={c.country}>
+                              <div className="flex justify-between text-xs font-bold mb-1">
+                                <span>
+                                  {c.country} ({c.count})
+                                </span>
+                                <span className="text-slate-700">{formatMoney(c.revenue)}</span>
+                              </div>
+                              <div className="h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                                <div
+                                  className="h-full bg-indigo-600 rounded-full"
+                                  style={{ width: `${pct}%` }}
+                                />
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="bg-white rounded-3xl p-7 border border-slate-200/80 shadow-sm">
+                    <h3 className="text-base font-black text-slate-900 mb-4">
+                      Продажі за категоріями відпочинку
+                    </h3>
+                    {adminAnalytics.topCategories.length === 0 ? (
+                      <p className="text-xs text-slate-400 py-6 text-center">Немає даних</p>
+                    ) : (
+                      <div className="space-y-3.5">
+                        {adminAnalytics.topCategories.map((cat) => {
+                          const maxCat = adminAnalytics.topCategories[0]?.revenue || 1;
+                          const pct = Math.max(10, Math.round((cat.revenue / maxCat) * 100));
+                          return (
+                            <div key={cat.category}>
+                              <div className="flex justify-between text-xs font-bold mb-1">
+                                <span>
+                                  {cat.category} ({cat.count})
+                                </span>
+                                <span className="text-slate-700">{formatMoney(cat.revenue)}</span>
+                              </div>
+                              <div className="h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                                <div
+                                  className="h-full bg-amber-500 rounded-full"
+                                  style={{ width: `${pct}%` }}
+                                />
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </div>
               </div>
             )}
           </section>
@@ -2571,6 +3675,232 @@ export default function App() {
           </div>
         </div>
       </footer>
+
+      {/* ================= ADMIN EDIT BOOKING & INTERNAL NOTE MODAL ================= */}
+      {editingBookingModal && (
+        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-md w-full p-7 shadow-2xl relative">
+            <button
+              onClick={() => setEditingBookingModal(null)}
+              className="absolute top-5 right-5 p-2 rounded-xl bg-slate-100 text-slate-500 hover:text-slate-900"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <h2 className="text-xl font-black text-slate-900 mb-1">
+              Керування замовленням {editingBookingModal.id}
+            </h2>
+            <p className="text-xs text-slate-500 mb-5">
+              {editingBookingModal.customerName} • {editingBookingModal.tourTitle}
+            </p>
+
+            <form onSubmit={handleSaveBookingAdmin} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
+                  Статус бронювання
+                </label>
+                <select
+                  value={adminBookingEditForm.status}
+                  onChange={(e) =>
+                    setAdminBookingEditForm({ ...adminBookingEditForm, status: e.target.value })
+                  }
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold"
+                >
+                  <option value="Підтверджено">Підтверджено</option>
+                  <option value="Очікує оплати">Очікує оплати</option>
+                  <option value="Завершено">Завершено</option>
+                  <option value="Скасовано">Скасовано</option>
+                </select>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
+                    Дата вильоту
+                  </label>
+                  <input
+                    type="date"
+                    value={adminBookingEditForm.startDate}
+                    onChange={(e) =>
+                      setAdminBookingEditForm({
+                        ...adminBookingEditForm,
+                        startDate: e.target.value
+                      })
+                    }
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
+                    Кількість осіб
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={20}
+                    value={adminBookingEditForm.guests}
+                    onChange={(e) =>
+                      setAdminBookingEditForm({
+                        ...adminBookingEditForm,
+                        guests: Number(e.target.value)
+                      })
+                    }
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
+                  Внутрішня нотатка менеджера (видна лише адміну)
+                </label>
+                <textarea
+                  rows={3}
+                  placeholder="Напр.: Потрібен трансфер з дитячим кріслом, оплата частинами..."
+                  value={adminBookingEditForm.adminNote}
+                  onChange={(e) =>
+                    setAdminBookingEditForm({
+                      ...adminBookingEditForm,
+                      adminNote: e.target.value
+                    })
+                  }
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingBookingModal(null)}
+                  className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600"
+                >
+                  Скасувати
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition"
+                >
+                  Зберегти зміни
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ================= COMPARE TOURS MODAL ================= */}
+      {compareModalOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-3xl max-w-5xl w-full p-7 shadow-2xl relative my-8">
+            <button
+              onClick={() => setCompareModalOpen(false)}
+              className="absolute top-5 right-5 p-2 rounded-xl bg-slate-100 text-slate-500 hover:text-slate-900"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <h2 className="text-2xl font-black text-slate-900 mb-1">Порівняння маршрутів</h2>
+            <p className="text-xs text-slate-500 mb-6">
+              Зіставте ключові параметри обраних турів, щоб обрати найкращий
+            </p>
+
+            {comparedToursList.length === 0 ? (
+              <p className="text-sm text-slate-500 py-8 text-center">
+                Оберіть тури для порівняння натиснувши іконку ваг на картці туру.
+              </p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-slate-200">
+                      <th className="py-3 px-4 text-xs font-bold uppercase text-slate-400 w-44">
+                        Параметр
+                      </th>
+                      {comparedToursList.map((t) => (
+                        <th key={t.id} className="py-3 px-4 align-top">
+                          <img
+                            src={t.imageUrl}
+                            alt={t.title}
+                            className="w-full h-32 object-cover rounded-2xl mb-2"
+                          />
+                          <div className="font-black text-slate-900 text-sm">{t.title}</div>
+                          <div className="text-xs text-teal-600 font-bold">{t.country}</div>
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-sm">
+                    <tr>
+                      <td className="py-3.5 px-4 font-bold text-slate-500">Вартість за особу</td>
+                      {comparedToursList.map((t) => (
+                        <td key={t.id} className="py-3.5 px-4 font-black text-lg text-slate-900">
+                          {formatMoney(t.price)}
+                        </td>
+                      ))}
+                    </tr>
+                    <tr>
+                      <td className="py-3.5 px-4 font-bold text-slate-500">Тривалість</td>
+                      {comparedToursList.map((t) => (
+                        <td key={t.id} className="py-3.5 px-4 font-semibold">
+                          {t.durationDays} днів
+                        </td>
+                      ))}
+                    </tr>
+                    <tr>
+                      <td className="py-3.5 px-4 font-bold text-slate-500">Категорія</td>
+                      {comparedToursList.map((t) => (
+                        <td key={t.id} className="py-3.5 px-4">
+                          {t.category}
+                        </td>
+                      ))}
+                    </tr>
+                    <tr>
+                      <td className="py-3.5 px-4 font-bold text-slate-500">Транспорт</td>
+                      {comparedToursList.map((t) => (
+                        <td key={t.id} className="py-3.5 px-4">
+                          {t.transport}
+                        </td>
+                      ))}
+                    </tr>
+                    <tr>
+                      <td className="py-3.5 px-4 font-bold text-slate-500">Харчування</td>
+                      {comparedToursList.map((t) => (
+                        <td key={t.id} className="py-3.5 px-4">
+                          {t.meals}
+                        </td>
+                      ))}
+                    </tr>
+                    <tr>
+                      <td className="py-3.5 px-4 font-bold text-slate-500">Рейтинг</td>
+                      {comparedToursList.map((t) => (
+                        <td key={t.id} className="py-3.5 px-4 font-bold text-amber-600">
+                          ★ {t.rating} ({t.reviewsCount})
+                        </td>
+                      ))}
+                    </tr>
+                    <tr>
+                      <td className="py-4 px-4" />
+                      {comparedToursList.map((t) => (
+                        <td key={t.id} className="py-4 px-4">
+                          <button
+                            onClick={() => {
+                              setCompareModalOpen(false);
+                              openTourModal(t);
+                            }}
+                            className="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition"
+                          >
+                            Забронювати
+                          </button>
+                        </td>
+                      ))}
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* ================= ADMIN CREATE / EDIT TOUR MODAL ================= */}
       {tourEditorOpen && (
@@ -2638,7 +3968,7 @@ export default function App() {
 
               <div>
                 <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
-                  Ціна за особу ($)
+                  Ціна за особу (USD $)
                 </label>
                 <input
                   type="number"
@@ -2740,7 +4070,7 @@ export default function App() {
         </div>
       )}
 
-      {/* ================= AUTH MODAL (LOGIN / REGISTER) ================= */}
+      {/* ================= AUTH MODAL (LOGIN / REGISTER + REFERRAL) ================= */}
       {authModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-white rounded-3xl max-w-md w-full p-7 shadow-2xl relative my-8">
@@ -2888,6 +4218,21 @@ export default function App() {
                 />
               </div>
 
+              {authMode === 'register' && (
+                <div>
+                  <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
+                    Реферальний код друга (необовʼязково)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Наприклад: VOYA-OLENA26 (+500 миль)"
+                    value={authForm.referralCode}
+                    onChange={(e) => setAuthForm({ ...authForm, referralCode: e.target.value })}
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm uppercase focus:outline-none focus:border-teal-600"
+                  />
+                </div>
+              )}
+
               <button
                 type="submit"
                 disabled={authLoading}
@@ -2907,10 +4252,10 @@ export default function App() {
       {/* ================= TOUR DETAILS & BOOKING MODAL ================= */}
       {selectedTour && (
         <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl my-8">
+          <div className="bg-white rounded-3xl max-w-5xl w-full overflow-hidden shadow-2xl my-8">
             <div className="grid grid-cols-1 lg:grid-cols-12">
               <div className="lg:col-span-7 p-6 sm:p-8">
-                <div className="relative h-64 sm:h-72 rounded-2xl overflow-hidden mb-3">
+                <div className="relative h-60 sm:h-68 rounded-2xl overflow-hidden mb-3">
                   <img
                     src={selectedTour.gallery?.[activeGalleryIdx] || selectedTour.imageUrl}
                     alt={selectedTour.title}
@@ -2919,6 +4264,20 @@ export default function App() {
                   <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-slate-900/75 backdrop-blur-md text-white text-xs font-bold">
                     {selectedTour.category}
                   </span>
+                  <button
+                    type="button"
+                    onClick={(e) => toggleWatchTour(e, selectedTour)}
+                    className={`absolute top-3 right-3 px-3 py-1.5 rounded-full backdrop-blur-md text-xs font-bold flex items-center gap-1.5 transition ${
+                      watchedTourIds.includes(selectedTour.id)
+                        ? 'bg-teal-600 text-white'
+                        : 'bg-white/90 text-slate-800 hover:bg-white'
+                    }`}
+                  >
+                    <Bell className="w-3.5 h-3.5" />
+                    {watchedTourIds.includes(selectedTour.id)
+                      ? 'Сповіщення увімкнено'
+                      : 'Стежити за ціною'}
+                  </button>
                   <span className="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md text-white text-xs font-bold flex items-center gap-1">
                     <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
                     {selectedTour.rating} ({selectedTour.reviewsCount} відгуків)
@@ -2948,24 +4307,120 @@ export default function App() {
                   <MapPin className="w-3.5 h-3.5" />
                   {selectedTour.country} • {selectedTour.durationDays} днів
                 </div>
-                <h2 className="text-2xl font-black text-slate-900 mt-1 mb-3">
+                <h2 className="text-2xl font-black text-slate-900 mt-1 mb-4">
                   {selectedTour.title}
                 </h2>
-                <p className="text-sm text-slate-600 leading-relaxed mb-5">
-                  {selectedTour.description}
-                </p>
 
-                <div className="space-y-2">
-                  <div className="text-xs font-bold uppercase text-slate-400">Включено у програму:</div>
-                  {(selectedTour.highlights || ['Трансфер включено', 'Підтримка 24/7']).map((h, i) => (
-                    <div key={i} className="flex items-center gap-2 text-sm text-slate-700">
-                      <CheckCircle2 className="w-4 h-4 text-teal-600 shrink-0" />
-                      <span>{h}</span>
-                    </div>
+                {/* Content Sub-Tabs */}
+                <div className="flex gap-1.5 bg-slate-100 p-1 rounded-2xl mb-4">
+                  {[
+                    { id: 'overview', label: 'Опис туру' },
+                    { id: 'itinerary', label: 'Програма по днях' },
+                    {
+                      id: 'reviews',
+                      label: `Відгуки (${(tourReviews[selectedTour.id] || []).length})`
+                    }
+                  ].map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setModalContentTab(t.id)}
+                      className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition ${
+                        modalContentTab === t.id
+                          ? 'bg-white text-teal-700 shadow-xs'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      {t.label}
+                    </button>
                   ))}
                 </div>
 
-                {/* User Rating Box */}
+                {modalContentTab === 'overview' && (
+                  <div>
+                    <p className="text-sm text-slate-600 leading-relaxed mb-5">
+                      {selectedTour.description}
+                    </p>
+                    <div className="space-y-2">
+                      <div className="text-xs font-bold uppercase text-slate-400">
+                        Включено у програму:
+                      </div>
+                      {(selectedTour.highlights || ['Трансфер включено', 'Підтримка 24/7']).map(
+                        (h, i) => (
+                          <div key={i} className="flex items-center gap-2 text-sm text-slate-700">
+                            <CheckCircle2 className="w-4 h-4 text-teal-600 shrink-0" />
+                            <span>{h}</span>
+                          </div>
+                        )
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {modalContentTab === 'itinerary' && (
+                  <div className="space-y-3 max-h-60 overflow-y-auto pr-1">
+                    {getTourItinerary(selectedTour).map((step, idx) => (
+                      <div
+                        key={idx}
+                        className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70"
+                      >
+                        <div className="text-xs font-black text-teal-700 uppercase">
+                          {step.day} — {step.title}
+                        </div>
+                        <p className="text-xs text-slate-600 mt-1 leading-relaxed">{step.desc}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {modalContentTab === 'reviews' && (
+                  <div className="space-y-4">
+                    <form onSubmit={handleAddTextReview} className="flex gap-2">
+                      <input
+                        type="text"
+                        value={newReviewText}
+                        onChange={(e) => setNewReviewText(e.target.value)}
+                        placeholder="Поділіться враженнями про цей маршрут..."
+                        className="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-teal-500"
+                      />
+                      <button
+                        type="submit"
+                        className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition shrink-0"
+                      >
+                        Надіслати
+                      </button>
+                    </form>
+
+                    <div className="space-y-2.5 max-h-48 overflow-y-auto pr-1">
+                      {(tourReviews[selectedTour.id] || []).length === 0 ? (
+                        <p className="text-xs text-slate-400 text-center py-4">
+                          Поки немає текстових відгуків. Будьте першим!
+                        </p>
+                      ) : (
+                        (tourReviews[selectedTour.id] || []).map((rev) => (
+                          <div
+                            key={rev.id}
+                            className="p-3 rounded-2xl bg-slate-50 border border-slate-100 text-xs"
+                          >
+                            <div className="flex justify-between items-center font-bold text-slate-900">
+                              <span className="flex items-center gap-1.5">
+                                <MessageSquare className="w-3.5 h-3.5 text-teal-600" />
+                                {rev.author}
+                              </span>
+                              <span className="text-amber-500">
+                                {'★'.repeat(rev.rating)} •{' '}
+                                <span className="text-slate-400 font-normal">{rev.date}</span>
+                              </span>
+                            </div>
+                            <p className="text-slate-600 mt-1 leading-relaxed">{rev.text}</p>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* User Star Rating Box */}
                 <div className="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-bold text-slate-500">
                     {userRatings[selectedTour.id]
@@ -2999,10 +4454,12 @@ export default function App() {
 
               <div className="lg:col-span-5 bg-slate-50 p-6 sm:p-8 border-t lg:border-t-0 lg:border-l border-slate-200 flex flex-col justify-between">
                 <div>
-                  <div className="flex items-center justify-between mb-6">
+                  <div className="flex items-center justify-between mb-5">
                     <div>
                       <span className="text-xs text-slate-400">Вартість за особу</span>
-                      <div className="text-3xl font-black text-slate-900">${selectedTour.price}</div>
+                      <div className="text-3xl font-black text-slate-900">
+                        {formatMoney(selectedTour.price)}
+                      </div>
                     </div>
                     <button
                       onClick={() => setSelectedTour(null)}
@@ -3012,7 +4469,7 @@ export default function App() {
                     </button>
                   </div>
 
-                  <form onSubmit={handleConfirmBooking} className="space-y-4">
+                  <form onSubmit={handleConfirmBooking} className="space-y-3.5">
                     <div>
                       <div className="flex items-center justify-between mb-1.5">
                         <label className="block text-xs font-bold uppercase text-slate-500">
@@ -3078,7 +4535,7 @@ export default function App() {
                       </select>
                     </div>
 
-                    <label className="flex items-start gap-3 p-3.5 rounded-2xl bg-white border border-slate-200 cursor-pointer">
+                    <label className="flex items-start gap-3 p-3 rounded-2xl bg-white border border-slate-200 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={bookingForm.insurance}
@@ -3089,7 +4546,7 @@ export default function App() {
                       />
                       <div className="text-xs">
                         <div className="font-bold text-slate-800">
-                          Повне медичне страхування (+$45/ос.)
+                          Повне медичне страхування (+{formatMoney(45)}/ос.)
                         </div>
                         <div className="text-slate-500 mt-0.5">
                           Покриття скасування рейсу та медичної допомоги без франшизи
@@ -3097,8 +4554,46 @@ export default function App() {
                       </div>
                     </label>
 
+                    {/* Promo Code Input */}
+                    <div className="p-3 rounded-2xl bg-white border border-slate-200">
+                      <label className="block text-[11px] font-bold uppercase text-slate-400 mb-1.5 flex items-center gap-1">
+                        <Tag className="w-3 h-3 text-teal-600" />
+                        Промокод (напр. VOYA10)
+                      </label>
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          value={promoInput}
+                          onChange={(e) => setPromoInput(e.target.value)}
+                          placeholder="Введіть код..."
+                          className="flex-1 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold uppercase focus:outline-none focus:border-teal-500"
+                        />
+                        <button
+                          type="button"
+                          onClick={handleApplyPromo}
+                          className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition"
+                        >
+                          Застосувати
+                        </button>
+                      </div>
+                      {appliedPromo && (
+                        <div className="mt-1.5 flex items-center justify-between text-[11px] text-emerald-600 font-bold">
+                          <span>
+                            ✓ {appliedPromo.code}: {appliedPromo.description}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setAppliedPromo(null)}
+                            className="text-rose-500 hover:underline"
+                          >
+                            Зняти
+                          </button>
+                        </div>
+                      )}
+                    </div>
+
                     {user && (user.bonusMiles || 0) >= 10 && (
-                      <label className="flex items-start gap-3 p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 cursor-pointer">
+                      <label className="flex items-start gap-3 p-3 rounded-2xl bg-amber-50/70 border border-amber-200 cursor-pointer">
                         <input
                           type="checkbox"
                           checked={bookingForm.useMiles}
@@ -3113,34 +4608,40 @@ export default function App() {
                             Списати бонусні милі VOYA Club
                           </div>
                           <div className="text-slate-600 mt-0.5">
-                            Доступно {user.bonusMiles} миль (знижка до 30% від туру)
+                            Доступно {user.bonusMiles} миль (знижка до 30%)
                           </div>
                         </div>
                       </label>
                     )}
 
-                    <div className="pt-4 border-t border-slate-200 space-y-1.5 text-sm">
+                    <div className="pt-3 border-t border-slate-200 space-y-1 text-sm">
                       <div className="flex justify-between text-slate-500">
                         <span>
-                          Тур ({bookingForm.guests} × ${selectedTour.price})
+                          Тур ({bookingForm.guests} × {formatMoney(selectedTour.price)})
                         </span>
-                        <span>${selectedTour.price * bookingForm.guests}</span>
+                        <span>{formatMoney(selectedTour.price * bookingForm.guests)}</span>
                       </div>
                       {bookingForm.insurance && (
                         <div className="flex justify-between text-slate-500">
                           <span>Страхування</span>
-                          <span>${45 * bookingForm.guests}</span>
+                          <span>{formatMoney(45 * bookingForm.guests)}</span>
+                        </div>
+                      )}
+                      {bookingPricing.promoDiscount > 0 && (
+                        <div className="flex justify-between text-teal-600 font-semibold">
+                          <span>Промокод {appliedPromo?.code}</span>
+                          <span>-{formatMoney(bookingPricing.promoDiscount)}</span>
                         </div>
                       )}
                       {bookingPricing.discount > 0 && (
                         <div className="flex justify-between text-emerald-600 font-semibold">
                           <span>Знижка VOYA Miles (-{bookingPricing.milesUsed} миль)</span>
-                          <span>-${bookingPricing.discount}</span>
+                          <span>-{formatMoney(bookingPricing.discount)}</span>
                         </div>
                       )}
-                      <div className="flex justify-between text-lg font-black text-slate-900 pt-2">
+                      <div className="flex justify-between text-lg font-black text-slate-900 pt-1.5">
                         <span>Разом до сплати</span>
-                        <span className="text-teal-700">${bookingPricing.total}</span>
+                        <span className="text-teal-700">{formatMoney(bookingPricing.total)}</span>
                       </div>
                       {user && (
                         <div className="text-[11px] text-teal-700 font-semibold text-right">
@@ -3171,7 +4672,17 @@ export default function App() {
   );
 }
 
-function TourCard({ tour, isSaved, onToggleSave, onSelect }) {
+function TourCard({
+  tour,
+  formatMoney,
+  isSaved,
+  isWatched,
+  isCompared,
+  onToggleSave,
+  onToggleWatch,
+  onToggleCompare,
+  onSelect
+}) {
   return (
     <div
       onClick={() => onSelect(tour)}
@@ -3186,16 +4697,37 @@ function TourCard({ tour, isSaved, onToggleSave, onSelect }) {
         <div className="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-slate-900/75 backdrop-blur-md text-white text-xs font-bold">
           {tour.category}
         </div>
-        <button
-          onClick={(e) => onToggleSave(e, tour.id)}
-          className="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center shadow-sm hover:scale-110 transition"
-        >
-          <Heart
-            className={`w-4 h-4 ${
-              isSaved ? 'fill-rose-500 text-rose-500' : 'text-slate-700'
+        <div className="absolute top-3.5 right-3.5 flex items-center gap-1.5">
+          <button
+            onClick={(e) => onToggleWatch(e, tour)}
+            title="Сповіщати про зниження ціни або місця"
+            className={`w-9 h-9 rounded-full backdrop-blur-md flex items-center justify-center shadow-sm hover:scale-110 transition ${
+              isWatched ? 'bg-amber-400 text-slate-950' : 'bg-white/90 text-slate-700'
             }`}
-          />
-        </button>
+          >
+            <Bell className="w-4 h-4" />
+          </button>
+          <button
+            onClick={(e) => onToggleCompare(e, tour.id)}
+            title="Додати до порівняння"
+            className={`w-9 h-9 rounded-full backdrop-blur-md flex items-center justify-center shadow-sm hover:scale-110 transition ${
+              isCompared ? 'bg-teal-600 text-white' : 'bg-white/90 text-slate-700'
+            }`}
+          >
+            <Scale className="w-4 h-4" />
+          </button>
+          <button
+            onClick={(e) => onToggleSave(e, tour.id)}
+            title="Зберегти маршрут"
+            className="w-9 h-9 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center shadow-sm hover:scale-110 transition"
+          >
+            <Heart
+              className={`w-4 h-4 ${
+                isSaved ? 'fill-rose-500 text-rose-500' : 'text-slate-700'
+              }`}
+            />
+          </button>
+        </div>
         <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between text-white text-xs font-semibold">
           <span className="px-2.5 py-1 rounded-lg bg-black/50 backdrop-blur-xs flex items-center gap-1">
             <MapPin className="w-3.5 h-3.5 text-teal-400" />
@@ -3236,7 +4768,7 @@ function TourCard({ tour, isSaved, onToggleSave, onSelect }) {
         <div className="flex items-center justify-between pt-4 mt-5 border-t border-slate-100">
           <div>
             <span className="text-[11px] text-slate-400 block">від</span>
-            <span className="text-xl font-black text-slate-900">${tour.price}</span>
+            <span className="text-xl font-black text-slate-900">{formatMoney(tour.price)}</span>
             <span className="text-xs text-slate-400"> / ос.</span>
           </div>
           <span className="px-4 py-2 rounded-xl bg-teal-50 group-hover:bg-teal-600 text-teal-700 group-hover:text-white text-xs font-bold transition">
