@@ -3298,7 +3298,7 @@ export default function App() {
                           />
                           {/* Підпис показується тільки для активного туру або при наведенні курсора */}
                           <span
-                            className={`px-2.5 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap shadow-xl transition-all duration-150 pointer-events-none ${
+                            className={`absolute left-full ml-2 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap shadow-xl transition-all duration-150 pointer-events-none ${
                               isSelected
                                 ? "opacity-100 translate-y-0 bg-white text-slate-900 ring-2 ring-amber-400"
                                 : "opacity-0 group-hover:opacity-100 -translate-y-0.5 group-hover:translate-y-0 bg-slate-900/95 text-white border border-teal-400/60"
