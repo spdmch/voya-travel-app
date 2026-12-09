@@ -1046,7 +1046,9 @@ export default function App() {
   // Price & Seat Alerts (Watched Tours by User)
   const [watchedTourIds, setWatchedTourIds] = useState(() => {
     try {
-      const raw = localStorage.getItem('voya_watched_tours');
+      const savedUser = JSON.parse(localStorage.getItem("voya_current_user") || "null");
+      const key = `voya_watched_tours_${savedUser?.email || "guest"}`;
+      const raw = localStorage.getItem(key);
       return raw ? JSON.parse(raw) : [];
     } catch {
       return [];
@@ -1060,15 +1062,17 @@ export default function App() {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [notifications, setNotifications] = useState(() => {
     try {
-      const raw = localStorage.getItem('voya_notifications');
+      const savedUser = JSON.parse(localStorage.getItem("voya_current_user") || "null");
+      const key = `voya_notifications_${savedUser?.email || "guest"}`;
+      const raw = localStorage.getItem(key);
       return raw
         ? JSON.parse(raw)
         : [
             {
-              id: 'welcome-1',
-              title: 'Ласкаво просимо до VOYA!',
-              text: 'Використовуйте промокод VOYA10 для знижки 10% на першу подорож.',
-              time: 'Щойно',
+              id: "welcome-1",
+              title: "Ласкаво просимо до VOYA!",
+              text: "Використовуйте промокод VOYA10 для знижки 10% на першу подорож.",
+              time: "Щойно",
               read: false
             }
           ];
@@ -1308,7 +1312,7 @@ export default function App() {
                   showToast(`Знижка на відстежуваний тур «${tour.title}»: нова ціна $${newPrice}!`);
                   if (watchedPrices[tour.id]) {
                     watchedPrices[tour.id] = newPrice;
-                    localStorage.setItem('voya_watched_prices', JSON.stringify(watchedPrices));
+                    localStorage.setItem(`voya_watched_prices_${userEmail}`, JSON.stringify(watchedPrices));
                   }
                 }
               });
@@ -1338,7 +1342,29 @@ export default function App() {
   };
 
   useEffect(() => {
+    const userKey = user?.email || "guest";
     setSavedIds(loadSavedIdsForUser(user));
+    try {
+      const wRaw = localStorage.getItem(`voya_watched_tours_${userKey}`);
+      setWatchedTourIds(wRaw ? JSON.parse(wRaw) : []);
+      const nRaw = localStorage.getItem(`voya_notifications_${userKey}`);
+      setNotifications(
+        nRaw
+          ? JSON.parse(nRaw)
+          : [
+              {
+                id: "welcome-1",
+                title: "Ласкаво просимо до VOYA!",
+                text: "Використовуйте промокод VOYA10 для знижки 10% на першу подорож.",
+                time: "Щойно",
+                read: false
+              }
+            ]
+      );
+    } catch {}
+    if (typeof fetchTours === "function") {
+      fetchTours();
+    }
   }, [user?.email]);
 
   useEffect(() => {
@@ -2444,16 +2470,32 @@ export default function App() {
               </button>
 
               {notificationsOpen && (
-                <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-3xl shadow-2xl border border-slate-200 p-4 z-50">
-                  <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
-                    <span className="text-sm font-black text-slate-900">Центр сповіщень</span>
-                    <button
-                      onClick={markAllNotificationsRead}
-                      className="text-xs font-bold text-teal-600 hover:underline"
-                    >
-                      Прочитати всі
-                    </button>
-                  </div>
+                <>
+                  <div
+                    className="fixed inset-0 z-40"
+                    onClick={() => setNotificationsOpen(false)}
+                  />
+                  <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-3xl shadow-2xl border border-slate-200 p-4 z-50">
+                    <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+                      <span className="text-sm font-black text-slate-900">Центр сповіщень</span>
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={markAllNotificationsRead}
+                          className="text-xs font-bold text-teal-600 hover:underline"
+                        >
+                          Прочитати всі
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setNotificationsOpen(false)}
+                          className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+                          title="Закрити"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
                   <div className="max-h-72 overflow-y-auto space-y-2.5">
                     {notifications.length === 0 ? (
                       <p className="text-xs text-slate-400 text-center py-6">Сповіщень немає</p>
@@ -2477,6 +2519,7 @@ export default function App() {
                     )}
                   </div>
                 </div>
+                </>
               )}
             </div>
 
