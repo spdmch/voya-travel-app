@@ -1677,7 +1677,20 @@ export default function App() {
           region: tour.region || 'Європа',
           reviewsCount: 1
         };
-        setTours((prev) => [...prev, enrichedTour]);
+        setTours((prev) => {
+          const targetId = editingTourId ? Number(editingTourId) : Number(enrichedTour.id);
+          const idx = prev.findIndex(
+            (t) =>
+              Number(t.id) === targetId ||
+              (editingTourId && (t.title || "").trim().toLowerCase() === (enrichedTour.title || "").trim().toLowerCase())
+          );
+          if (idx !== -1) {
+            const copy = [...prev];
+            copy[idx] = { ...copy[idx], ...enrichedTour, id: copy[idx].id };
+            return copy;
+          }
+          return [...prev, enrichedTour];
+        });
         showToast(`Створено копію туру «${savedTour.title}»`);
       }
     } catch {
