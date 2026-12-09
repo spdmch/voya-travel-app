@@ -1063,12 +1063,11 @@ if (myPrefix) {
           .replace(/26$/, '')
           .toLowerCase();
 
-  
-         if (refPrefix) {
-          fetch(`${API_URL}/referrals?prefix=${encodeURIComponent(refPrefix)}`, {
-            method: 'POST'
-          }).catch(() => {});
-        }
+  if (refPrefix) {
+  fetch(`${API_URL}/referrals?prefix=${encodeURIComponent(refPrefix)}`, {
+    method: 'POST'
+  }).catch(() => {});
+}
       }
       setUser(finalUser);
       setBackendConnected(true);
