@@ -1263,7 +1263,7 @@ export default function App() {
   };
 
   const fetchToursFromBackend = () => {
-    fetch(`${API_URL}/tours`)
+    fetch(`${API_URL}/tours?t=${Date.now()}`, { cache: "no-store" })
       .then((res) => res.json())
       .then((data) => {
         if (Array.isArray(data) && data.length > 0) {
@@ -1362,9 +1362,7 @@ export default function App() {
             ]
       );
     } catch {}
-    if (typeof fetchTours === "function") {
-      fetchTours();
-    }
+    fetchToursFromBackend();
   }, [user?.email]);
 
   useEffect(() => {
