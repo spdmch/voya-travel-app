@@ -126,7 +126,7 @@ public class FirebaseDB {
     }
 
     // --- TOURS (CRUD in Firebase) ---
-    public static List<TourPackage> getTours() {
+   public static List<TourPackage> getTours() {
         List<TourPackage> result = new ArrayList<>();
         try {
             String response = sendRequest("GET", "/tours.json", null);
@@ -155,6 +155,13 @@ public class FirebaseDB {
 
                 result.add(new TourPackage(id, title, country, category, transport, meals,
                         durationDays, price, rating, imageUrl, description));
+            }
+            for (TourPackage def : defaultTours) {
+                boolean exists = result.stream().anyMatch(t -> t.getId() == def.getId());
+                if (!exists) {
+                    saveTour(def);
+                    result.add(def);
+                }
             }
             result.sort(Comparator.comparingInt(TourPackage::getId));
         } catch (Exception e) {
