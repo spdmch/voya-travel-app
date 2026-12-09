@@ -1772,8 +1772,12 @@ export default function App() {
     });
   };
 
-  const toggleWatchTour = (tour, e) => {
-    e?.stopPropagation();
+  const toggleWatchTour = (arg1, arg2) => {
+    const e = arg1?.stopPropagation ? arg1 : arg2;
+    const tour = arg1?.id ? arg1 : arg2;
+    e?.stopPropagation?.();
+    if (!tour?.id) return;
+
     setWatchedTourIds((prev) => {
       const exists = prev.includes(tour.id);
       const next = exists ? prev.filter((id) => id !== tour.id) : [...prev, tour.id];
@@ -1800,7 +1804,6 @@ export default function App() {
       return next;
     });
   };
-
   const toggleCompareTour = (e, id) => {
     e?.stopPropagation();
     setCompareIds((prev) => {
