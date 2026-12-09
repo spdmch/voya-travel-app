@@ -1,3 +1,4 @@
+import worldMapSvg from "./assets/world-map.svg";
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   Compass, Search, MapPin, Calendar, Users, Star, Heart,
@@ -3236,7 +3237,7 @@ export default function App() {
                     }}
                   >
                     <img
-                      src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Equirectangular_projection_SW.jpg/1600px-Equirectangular_projection_SW.jpg"
+                      src={worldMapSvg}
                       alt="Реальна карта світу"
                       draggable={false}
                       className="w-full h-full object-fill opacity-85 pointer-events-none"
