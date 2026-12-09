@@ -1688,9 +1688,11 @@ export default function App() {
     };
 
     const applySavedTourLocally = (savedTour) => {
+      const targetTourId = editingTourId ? Number(editingTourId) : Number(savedTour.id ?? Date.now());
       const enrichedTour = {
         ...oldTour,
         ...savedTour,
+        id: targetTourId,
         price: Number(savedTour.price ?? newPrice),
         departures: oldTour?.departures || getTourDepartures(savedTour),
         gallery: oldTour?.gallery || [savedTour.imageUrl],
@@ -1702,9 +1704,9 @@ export default function App() {
       };
 
       setTours((prev) => {
-        const exists = prev.some((t) => t.id === enrichedTour.id);
+        const exists = prev.some((t) => Number(t.id) === Number(targetTourId));
         return exists
-          ? prev.map((t) => (t.id === enrichedTour.id ? enrichedTour : t))
+          ? prev.map((t) => (Number(t.id) === Number(targetTourId) ? enrichedTour : t))
           : [...prev, enrichedTour];
       });
 

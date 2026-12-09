@@ -311,7 +311,7 @@ private static void sendJson(HttpExchange exchange, int code, String response) t
     }
 
     private static int extractInt(String json, String key, int def) {
-        Matcher m = Pattern.compile("\"" + key + "\"\\s*:\\s*(\\d+)").matcher(json);
+        Matcher m = Pattern.compile("\"" + key + "\"\\s*:\\s*\"?(\\d+)\"?").matcher(json);
         return m.find() ? Integer.parseInt(m.group(1)) : def;
     }
 
