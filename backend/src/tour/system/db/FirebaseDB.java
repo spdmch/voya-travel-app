@@ -1,6 +1,5 @@
 package tour.system.db;
 
-import tour.system.entity.*;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -11,6 +10,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import tour.system.entity.*;
 
 public class FirebaseDB {
     private static final String FIREBASE_URL = "https://voya-travel-feadf-default-rtdb.firebaseio.com";
@@ -43,6 +43,72 @@ public class FirebaseDB {
         defaultTours.add(new CruiseTour(8, "Середземноморська перлина: від Барселони до Риму", "Іспанія / Італія", "Круїзний лайнер", "Повний пансіон (FB+)", 7, 1390.00, 4.8,
             "https://images.unsplash.com/photo-1548574505-5e239809ee19?auto=format&fit=crop&w=1000&q=80",
             "Барселона, Пальма-де-Майорка, Марсель, Генуя та Рим за одну подорож без переїздів між готелями."));
+        defaultTours.add(new RestTour(9, "Лазурний берег: Канни та Сен-Тропе", "Франція", "Авіапереліт", "Сніданки (BB)", 6, 1690.00, 4.9,
+            "https://images.unsplash.com/photo-1533929736458-ca588d08c8be?auto=format&fit=crop&w=1000&q=80",
+            "Бутік-готель на набережній Круазетт, приватні пляжні клуби, прогулянка до Монако та вечірній променад у Сен-Тропе."));
+        defaultTours.add(new RestTour(10, "Санторіні: заходи сонця в Ії", "Греція", "Авіапереліт", "Сніданки та вечері (HB)", 7, 1450.00, 5.0,
+            "https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=1000&q=80",
+            "Білосніжні печерні вілли над кальдерою, приватний катамаран на заході сонця та дегустація вулканічних вин."));
+        defaultTours.add(new RestTour(11, "Балі: джунглі Убуда та океан Нуса-Дуа", "Індонезія", "Авіапереліт", "Сніданки (BB)", 10, 1890.00, 4.9,
+            "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1000&q=80",
+            "Рисові тераси Тегалаланг, вілла з інфініті-басейном у тропічному лісі та 5 днів релаксу на узбережжі Індійського океану."));
+        defaultTours.add(new RestTour(12, "Сейшельський рай: острів Праслен та Ла-Діг", "Сейшели", "Авіа + Пором", "Сніданки та вечері (HB)", 8, 2790.00, 5.0,
+            "https://images.unsplash.com/photo-1589979481223-deb893043163?auto=format&fit=crop&w=1000&q=80",
+            "Гранітні валуни пляжу Анс Сурс д’Аржан, заповідник Валле-де-Ме та відокремлені бухти з бірюзовою водою."));
+        defaultTours.add(new RestTour(13, "Дубай та пустеля Руб-ель-Халі", "ОАЕ", "Авіапереліт", "Сніданки та вечері (HB)", 6, 1580.00, 4.8,
+            "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=1000&q=80",
+            "Панорамний готель у Dubai Marina, вечеря у пустельному оазисі під зорями та квитки на оглядовий майданчик Burj Khalifa."));
+        defaultTours.add(new ExcursionTour(14, "Імператорський Рим та пагорби Тоскани", "Італія", "Авіа + Швидкісний потяг", "Сніданки (BB)", 7, 1340.00, 4.9,
+            "https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=1000&q=80",
+            "Приватний вхід у Ватикан та Колізей без черг, галерея Уффіці у Флоренції та дегустація вин у долині К’янті."));
+        defaultTours.add(new ExcursionTour(15, "Магія Марокко: Марракеш та Сахара", "Марокко", "Авіа + Позашляховик", "Сніданки та вечері (HB)", 8, 1420.00, 4.9,
+            "https://images.unsplash.com/photo-1539020140153-e479b8c22e70?auto=format&fit=crop&w=1000&q=80",
+            "Автентичні ріади у старій медині Марракеша, касба Айт-Бен-Хадду та ніч у розкішному глемпінгу серед дюн Мерзуги."));
+        defaultTours.add(new ExcursionTour(16, "Загадки Перу: Мачу-Пікчу та Куско", "Перу", "Авіа + Панорамний потяг", "Сніданки (BB)", 10, 2680.00, 5.0,
+            "https://images.unsplash.com/photo-1526392060635-9d6019884377?auto=format&fit=crop&w=1000&q=80",
+            "Священна долина інків, поїздка панорамним потягом Vistadome до цитаделі Мачу-Пікчу та різнокольорові гори Вінікунка."));
+        defaultTours.add(new ExcursionTour(17, "Сінгапур та хмарочоси майбутнього", "Сінгапур", "Авіапереліт", "Сніданки (BB)", 6, 2190.00, 4.9,
+            "https://images.unsplash.com/photo-1525625293386-3f8f99389edd?auto=format&fit=crop&w=1000&q=80",
+            "Футуристичні сади Gardens by the Bay, вечірнє світлове шоу біля Marina Bay Sands та гастротур кварталами Чайнатауна."));
+        defaultTours.add(new ExcursionTour(18, "Скарби Шотландії: Единбург та острів Скай", "Велика Британія", "Авіа + Мінівен", "Сніданки (BB)", 7, 1620.00, 4.8,
+            "https://images.unsplash.com/photo-1506377585622-bedcbb027afc?auto=format&fit=crop&w=1000&q=80",
+            "Королівська миля Единбурга, віадук Гленфіннан, туманні скелі острова Скай та дегустація односолодового віскі."));
+        defaultTours.add(new CruiseTour(19, "Грецькі острови: круїз Егейським морем", "Греція / Туреччина", "Круїзний лайнер", "Все включено (AI)", 7, 1490.00, 4.9,
+            "https://images.unsplash.com/photo-1533104816931-20fa691ff6ca?auto=format&fit=crop&w=1000&q=80",
+            "Афіни, Міконос, Родос, Санторіні та стародавній Ефес на сучасному лайнері з вечірніми шоу та панорамними ресторанами."));
+        defaultTours.add(new CruiseTour(20, "Карибська симфонія: Багами та Ямайка", "Багами / Ямайка", "Круїзний лайнер", "Ультра Все включено (UAI)", 9, 2390.00, 4.9,
+            "https://images.unsplash.com/photo-1548574505-5e239809ee19?auto=format&fit=crop&w=1000&q=80",
+            "Приватний острів круїзної компанії на Багамах, водоспади річки Данн на Ямайці та бірюзові лагуни Кайманових островів."));
+        defaultTours.add(new CruiseTour(21, "Балтійські столиці та шведські шхери", "Швеція / Фінляндія", "Круїзний лайнер", "Сніданки та вечері (HB)", 6, 1180.00, 4.8,
+            "https://images.unsplash.com/photo-1509356843151-3e7d96241e11?auto=format&fit=crop&w=1000&q=80",
+            "Стокгольм, Гельсінкі, Таллінн та Копенгаген із мальовничим проходженням тисячі островів Стокгольмського архіпелагу."));
+        defaultTours.add(new CruiseTour(22, "Аляска: льодовики та кити", "США / Канада", "Круїзний лайнер", "Повний пансіон (FB+)", 8, 2540.00, 5.0,
+            "https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=1000&q=80",
+            "Вихід із Ванкувера через Внутрішній прохід до льодовика Хаббард, спостереження за горбатими китами та історичний Джуно."));
+        defaultTours.add(new MedicalTour(23, "Альпійський детокс у Швейцарії", "Швейцарія", "Авіа + Панорамний потяг", "Дієтичне харчування (FB)", 7, 2890.00, 5.0,
+            "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1000&q=80",
+            "Термальні басейни Лейкербада з видом на засніжені Альпи, чекап організму, дихальні практики та гірські прогулянки."));
+        defaultTours.add(new MedicalTour(24, "Аюрведа та йога-ретрит у Кералі", "Індія", "Авіапереліт", "Аюрведичне меню (FB)", 10, 1650.00, 4.9,
+            "https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=1000&q=80",
+            "Сертифікований аюрведичний курорт біля Аравійського моря, щоденні процедури Панчакарма, ранкова йога та круїз каналами Алеппі."));
+        defaultTours.add(new MedicalTour(25, "Термальні купальні Будапешта та Хевіза", "Угорщина", "Потяг / Індивідуальний трансфер", "Сніданки та вечері (HB)", 6, 890.00, 4.8,
+            "https://images.unsplash.com/photo-1551867633-194f125bddfa?auto=format&fit=crop&w=1000&q=80",
+            "Купання в найбільшому термальному озері Європи Хевіз, релакс у купальнях Сечені та вечірній круїз по Дунаю."));
+        defaultTours.add(new MedicalTour(26, "Таласотерапія на узбережжі Бретані", "Франція", "Авіа + TGV", "Сніданки та вечері (HB)", 7, 1940.00, 4.9,
+            "https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=1000&q=80",
+            "Океанічна таласотерапія в Сен-Мало, обгортання ламінарією, басейни з підігрітою морською водою та прогулянки до Мон-Сен-Мішель."));
+        defaultTours.add(new ShoppingTour(27, "Haute Couture вікенд у Парижі", "Франція", "Авіапереліт", "Сніданки (BB)", 5, 1350.00, 4.9,
+            "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=1000&q=80",
+            "Шопінг-супровід на авеню Монтень та у Galeries Lafayette з VIP-лаунжем, Tax-Free оформлення та поїздка в La Vallée Village."));
+        defaultTours.add(new ShoppingTour(28, "Сеул: K-Beauty, мода та люкс-бутіки", "Південна Корея", "Авіапереліт", "Сніданки (BB)", 7, 2150.00, 4.9,
+            "https://images.unsplash.com/photo-1538485399081-7191377e8241?auto=format&fit=crop&w=1000&q=80",
+            "Флагманські бутіки району Каннам та Апкучжон, персональний підбір догляду у преміальних K-Beauty студіях та дизайнерський квартал Сонсу."));
+        defaultTours.add(new ShoppingTour(29, "Лондон: Бонд-стріт, Harrods та Севіл-Роу", "Велика Британія", "Авіапереліт", "Сніданки (BB)", 5, 1590.00, 4.8,
+            "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=1000&q=80",
+            "Приватний шопінг у легендарному універмазі Harrods, бутіки New Bond Street та виїзд потягом до аутлет-містечка Bicester Village."));
+        defaultTours.add(new ShoppingTour(30, "Нью-Йорк: П’ята авеню та бутіки Сохо", "США", "Авіапереліт", "Сніданки (BB)", 6, 2290.00, 4.9,
+            "https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?auto=format&fit=crop&w=1000&q=80",
+            "Флагмани Saks Fifth Avenue та Bergdorf Goodman, концепт-стори Сохо та поїздка у найбільший преміум-аутлет Woodbury Common."));
     }
 
     public static void initializeDefaults() {
