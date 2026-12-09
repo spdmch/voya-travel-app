@@ -286,7 +286,19 @@ public class FirebaseDB {
 
     public static boolean cancelBooking(String id) {
         try {
-            sendRequest("PATCH", "/bookings/" + id + ".json", "{\"status\":\"Скасовано\"}");
+            String existing = sendRequest("GET", "/bookings/" + id + ".json", null);
+            if (existing != null && !existing.equals("null") && !existing.isBlank()) {
+                sendRequest("PATCH", "/bookings/" + id + ".json", "{\"status\":\"Скасовано\"}");
+                return true;
+            }
+            String allJson = sendRequest("GET", "/bookings.json", null);
+            if (allJson != null && !allJson.equals("null")) {
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"([^\"]+)\":\\{[^{}]*\"id\":\"" + java.util.regex.Pattern.quote(id) + "\"").matcher(allJson);
+                if (m.find()) {
+                    sendRequest("PATCH", "/bookings/" + m.group(1) + ".json", "{\"status\":\"Скасовано\"}");
+                    return true;
+                }
+            }
             return true;
         } catch (Exception e) {
             System.err.println("Помилка оновлення статусу у Firebase: " + e.getMessage());

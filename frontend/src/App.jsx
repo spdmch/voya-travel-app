@@ -2209,7 +2209,30 @@ export default function App() {
       bookings.find((b) => b.id === id) ||
       allBookingsAdmin.find((b) => b.id === id);
 
-    if (!targetBooking || targetBooking.status === 'Скасовано') return;
+    let cancelledList = [];
+    try {
+      cancelledList = JSON.parse(localStorage.getItem("voya_cancelled_bookings") || "[]");
+    } catch {}
+
+    if (!targetBooking || targetBooking.status === 'Скасовано' || cancelledList.includes(id)) {
+      if (targetBooking && targetBooking.status !== 'Скасовано') {
+        setBookings((prev) => prev.map((b) => (b.id === id ? { ...b, status: 'Скасовано' } : b)));
+        setAllBookingsAdmin((prev) => prev.map((b) => (b.id === id ? { ...b, status: 'Скасовано' } : b)));
+      }
+      return;
+    }
+
+    const updatedCancelled = Array.from(new Set([...cancelledList, id]));
+    try {
+      localStorage.setItem("voya_cancelled_bookings", JSON.stringify(updatedCancelled));
+      const meta = JSON.parse(localStorage.getItem("voya_admin_booking_meta") || "{}");
+      meta[id] = { ...(meta[id] || {}), status: 'Скасовано' };
+      localStorage.setItem("voya_admin_booking_meta", JSON.stringify(meta));
+    } catch {}
+    setBookingMetaMap((prev) => ({
+      ...prev,
+      [id]: { ...(prev[id] || {}), status: 'Скасовано' }
+    }));
 
     try {
       await fetch(`${API_URL}/bookings/${id}`, { method: 'DELETE' });
