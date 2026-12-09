@@ -3239,7 +3239,7 @@ export default function App() {
                       src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Equirectangular_projection_SW.jpg/1600px-Equirectangular_projection_SW.jpg"
                       alt="Реальна карта світу"
                       draggable={false}
-                      className="w-full h-full object-fill opacity-80 brightness-90 contrast-125 saturate-75 pointer-events-none"
+                      className="w-full h-full object-fill opacity-85 pointer-events-none"
                     />
                     <div className="absolute inset-0 bg-gradient-to-b from-slate-950/35 via-transparent to-slate-950/50 pointer-events-none" />
 
