@@ -1060,6 +1060,8 @@ export default function App() {
   const [selectedMapTourId, setSelectedMapTourId] = useState(1);
   const [mapRegionFocus, setMapRegionFocus] = useState("all");
   const [mapZoom, setMapZoom] = useState(1);
+  const [mapPan, setMapPan] = useState({ x: 0, y: 0 });
+  const [mapDragStart, setMapDragStart] = useState(null);
   const [geoCache, setGeoCache] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem("voya_geo_cache") || "{}");
@@ -3155,6 +3157,7 @@ export default function App() {
                       onClick={() => {
                         setMapRegionFocus(reg.id);
                         setMapZoom(reg.zoom);
+                        setMapPan({ x: 0, y: 0 });
                       }}
                       className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${
                         mapRegionFocus === reg.id
@@ -3187,12 +3190,13 @@ export default function App() {
                   >
                     +
                   </button>
-                  {mapZoom > 1 && (
+                  {(mapZoom > 1 || mapPan.x !== 0 || mapPan.y !== 0) && (
                     <button
                       type="button"
                       onClick={() => {
                         setMapRegionFocus("all");
                         setMapZoom(1);
+                        setMapPan({ x: 0, y: 0 });
                       }}
                       className="px-2 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white hover:bg-slate-700 transition"
                     >
@@ -3203,7 +3207,30 @@ export default function App() {
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-                <div className="lg:col-span-8 relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 aspect-[2/1] min-h-[280px] max-h-[460px] w-full select-none">
+                <div
+                  onPointerDown={(e) => {
+                    if (e.target.closest("button")) return;
+                    e.currentTarget.setPointerCapture?.(e.pointerId);
+                    setMapDragStart({ x: e.clientX - mapPan.x, y: e.clientY - mapPan.y });
+                  }}
+                  onPointerMove={(e) => {
+                    if (!mapDragStart) return;
+                    const maxOffset = Math.max(120, (mapZoom - 1) * 380 + 120);
+                    const nextX = Math.max(-maxOffset, Math.min(maxOffset, e.clientX - mapDragStart.x));
+                    const nextY = Math.max(-maxOffset, Math.min(maxOffset, e.clientY - mapDragStart.y));
+                    setMapPan({ x: nextX, y: nextY });
+                  }}
+                  onPointerUp={() => setMapDragStart(null)}
+                  onPointerCancel={() => setMapDragStart(null)}
+                  onWheel={(e) => {
+                    e.preventDefault();
+                    const delta = e.deltaY < 0 ? 0.2 : -0.2;
+                    setMapZoom((z) => Math.max(1, Math.min(3, +(z + delta).toFixed(2))));
+                  }}
+                  className={`lg:col-span-8 relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 aspect-[2/1] min-h-[280px] max-h-[460px] w-full select-none touch-none ${
+                    mapDragStart ? "cursor-grabbing" : "cursor-grab"
+                  }`}
+                >
                   {/* Декоративна координатна сітка */}
                   <div
                     className="absolute inset-0 opacity-15 pointer-events-none"
@@ -3221,9 +3248,9 @@ export default function App() {
 
                   {/* Масштабований контейнер мапи */}
                   <div
-                    className="w-full h-full relative transition-transform duration-500 ease-out"
+                    className={`w-full h-full relative ${mapDragStart ? "transition-none" : "transition-transform duration-300 ease-out"}`}
                     style={{
-                      transform: `scale(${mapZoom})`,
+                      transform: `translate(${mapPan.x}px, ${mapPan.y}px) scale(${mapZoom})`,
                       transformOrigin:
                         mapRegionFocus === "europe"
                           ? "53% 24%"
