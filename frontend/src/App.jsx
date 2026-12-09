@@ -1088,7 +1088,7 @@ export default function App() {
     setNotifications((prev) => {
       const next = [item, ...prev].slice(0, 20);
       try {
-        localStorage.setItem('voya_notifications', JSON.stringify(next));
+        localStorage.setItem(`voya_notifications_${currentUser?.email || "guest"}`, JSON.stringify(next));
       } catch {}
       return next;
     });
@@ -1098,7 +1098,7 @@ export default function App() {
     setNotifications((prev) => {
       const next = prev.map((n) => ({ ...n, read: true }));
       try {
-        localStorage.setItem('voya_notifications', JSON.stringify(next));
+        localStorage.setItem(`voya_notifications_${currentUser?.email || "guest"}`, JSON.stringify(next));
       } catch {}
       return next;
     });
@@ -1342,6 +1342,8 @@ export default function App() {
     try {
       const raw = localStorage.getItem(`voya_watched_tours_${userKey}`);
       setWatchedTourIds(raw ? JSON.parse(raw) : []);
+      const notifRaw = localStorage.getItem(`voya_notifications_${userKey}`);
+      setNotifications(notifRaw ? JSON.parse(notifRaw) : []);
     } catch {
       setWatchedTourIds([]);
     }
