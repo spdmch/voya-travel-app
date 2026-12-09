@@ -3325,11 +3325,23 @@ export default function App() {
                   Швидкий перехід по країнах:
                 </div>
                 <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto pr-1">
-                  {tours.map((t) => {
-                    const active = selectedMapTour?.id === t.id;
+                  {Array.from(
+                    new Map(
+                      tours.map((t) => [
+                        (t.country || "").trim().toLowerCase(),
+                        t
+                      ])
+                    ).values()
+                  ).map((t) => {
+                    const countryKey = (t.country || "").trim().toLowerCase();
+                    const activeCountryKey = (selectedMapTour?.country || "").trim().toLowerCase();
+                    const active = countryKey && countryKey === activeCountryKey;
+                    const countInCountry = tours.filter(
+                      (item) => (item.country || "").trim().toLowerCase() === countryKey
+                    ).length;
                     return (
                       <button
-                        key={t.id}
+                        key={countryKey || t.id}
                         type="button"
                         onClick={() => setSelectedMapTourId(t.id)}
                         className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
@@ -3338,7 +3350,7 @@ export default function App() {
                             : "bg-slate-800/80 text-slate-300 hover:bg-slate-700 hover:text-white"
                         }`}
                       >
-                        {t.country}
+                        {t.country}{countInCountry > 1 ? ` (${countInCountry})` : ""}
                       </button>
                     );
                   })}
