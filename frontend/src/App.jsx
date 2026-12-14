@@ -1576,10 +1576,35 @@ export default function App() {
       })
       .catch(() => {});
 
-    if (user.role === 'admin' || user.email === 'admin@voya.travel') {
-      fetchAllAdminBookings();
-    }
+    fetchAllAdminBookings();
   }, [user, tours, bookingMetaMap]);
+
+  // Real-time синхронізація всіх бронювань та залишку місць (солдаутів)
+  useEffect(() => {
+    fetchAllAdminBookings();
+    let es;
+    let firstEvent = true;
+    let timer = null;
+    try {
+      es = new EventSource("https://voya-travel-feadf-default-rtdb.firebaseio.com/bookings.json");
+      const onBookingChange = () => {
+        if (firstEvent) {
+          firstEvent = false;
+          return;
+        }
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(() => {
+          fetchAllAdminBookings();
+        }, 250);
+      };
+      es.addEventListener("put", onBookingChange);
+      es.addEventListener("patch", onBookingChange);
+    } catch {}
+    return () => {
+      if (timer) clearTimeout(timer);
+      if (es) es.close();
+    };
+  }, []);
 
   const openAuthModal = (mode = 'login') => {
     setAuthMode(mode);
